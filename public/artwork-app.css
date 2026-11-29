@@ -68,6 +68,7 @@ h1 em { color: var(--mint); font-family: Georgia, serif; font-weight: 400; }
 .print-label { align-items: center; background: #fff; color: #111; display: flex; flex-direction: column; margin: 25px auto; max-width: 290px; min-height: 280px; padding: 24px 18px 18px; text-align: center; }
 #qr-code { align-items: center; display: flex; justify-content: center; min-height: 200px; min-width: 200px; }
 #qr-code img, #qr-code canvas { height: 200px !important; width: 200px !important; }
+#linear-barcode { display: block; height: auto; margin: 14px auto 0; max-width: 100%; }
 .label-title { color: #161616; font-size: 14px; font-weight: 700; margin: 12px 0 5px; max-width: 100%; overflow-wrap: anywhere; }
 .label-id { color: #555; font-size: 10px; letter-spacing: .1em; margin: 0; }
 .qr-actions { display: flex; flex-wrap: wrap; gap: 10px; }

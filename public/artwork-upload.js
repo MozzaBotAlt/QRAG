@@ -5,11 +5,13 @@ const statusMessage = document.querySelector('#upload-status')
 const submitButton = document.querySelector('#submit-button')
 const resultPanel = document.querySelector('#qr-result')
 const qrElement = document.querySelector('#qr-code')
+const barcodeElement = document.querySelector('#linear-barcode')
 const qrTitle = document.querySelector('#qr-art-title')
 const qrId = document.querySelector('#qr-art-id')
 const openArtwork = document.querySelector('#open-artwork')
 let previewUrl = ''
 let artworkUrl = ''
+let artworkBarcodeId = ''
 
 function setStatus(message, isError = false) {
   statusMessage.textContent = message
@@ -80,8 +82,8 @@ form.addEventListener('submit', async (event) => {
     setStatus('Choose a JPEG, PNG, or WebP image.', true)
     return
   }
-  if (!window.QRCode) {
-    setStatus('The QR code library did not load. Check your connection and try again.', true)
+  if (!window.QRCode || !window.JsBarcode) {
+    setStatus('The label libraries did not load. Check your connection and try again.', true)
     return
   }
 
@@ -98,10 +100,12 @@ form.addEventListener('submit', async (event) => {
     const response = await fetch('/api/artworks', { method: 'POST', body: formData })
     const record = await response.json()
     if (!response.ok) throw new Error(record.error || `Upload failed (${response.status}).`)
-    if (!record.qr_id) throw new Error('The server saved the artwork but did not return its QR ID.')
+    const publicId = record.barcode_id || record.qr_id
+    if (!publicId) throw new Error('The server saved the artwork but did not return its barcode ID.')
 
+    artworkBarcodeId = publicId
     artworkUrl = new URL('/artwork.html', window.location.href)
-    artworkUrl.searchParams.set('id', record.qr_id)
+    artworkUrl.searchParams.set('id', publicId)
     qrElement.replaceChildren()
     new QRCode(qrElement, {
       text: artworkUrl.href,
@@ -109,11 +113,18 @@ form.addEventListener('submit', async (event) => {
       height: 200,
       correctLevel: QRCode.CorrectLevel.H,
     })
+    JsBarcode(barcodeElement, `ARTWORK:${publicId}`, {
+      format: 'CODE128',
+      displayValue: false,
+      height: 54,
+      margin: 4,
+      width: 2,
+    })
     qrTitle.textContent = record.title || form.elements.title.value.trim()
-    qrId.textContent = record.qr_id
+    qrId.textContent = `BARCODE ID / ${publicId}`
     openArtwork.href = artworkUrl.href
     resultPanel.hidden = false
-    setStatus('Artwork added. Your QR label is ready.')
+    setStatus('Artwork added. Your QR and Code 128 labels are ready.')
   } catch (error) {
     setStatus(error instanceof Error ? error.message : 'Artwork upload failed. Please try again.', true)
   } finally {
@@ -129,8 +140,23 @@ document.querySelector('#download-qr').addEventListener('click', () => {
   }
   const link = document.createElement('a')
   link.href = dataUrl
-  link.download = `${qrId.textContent || 'artwork'}-qr.png`
+  link.download = `${artworkBarcodeId || 'artwork'}-qr.png`
   link.click()
+})
+
+document.querySelector('#download-barcode').addEventListener('click', () => {
+  const svg = barcodeElement
+  if (!svg || !svg.children.length) {
+    setStatus('The barcode image is not ready to download.', true)
+    return
+  }
+  const source = new XMLSerializer().serializeToString(svg)
+  const url = URL.createObjectURL(new Blob([source], { type: 'image/svg+xml;charset=utf-8' }))
+  const link = document.createElement('a')
+  link.href = url
+  link.download = `${artworkBarcodeId || 'artwork'}-barcode.svg`
+  link.click()
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000)
 })
 
 document.querySelector('#print-qr').addEventListener('click', () => window.print())

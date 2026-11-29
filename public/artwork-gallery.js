@@ -29,7 +29,7 @@ function makeCard(artwork) {
   description.textContent = artwork.description || 'No description provided.'
   const link = document.createElement('a')
   link.textContent = 'View artwork ↗'
-  link.href = `/artwork.html?id=${encodeURIComponent(artwork.qr_id || artwork.id || '')}`
+  link.href = `/artwork.html?id=${encodeURIComponent(artwork.barcode_id || artwork.qr_id || artwork.id || '')}`
   copy.append(title, description, link)
   card.append(image, copy)
   return card

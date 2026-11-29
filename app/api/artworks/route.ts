@@ -7,7 +7,8 @@ const artworks = [
 ]
 
 export async function GET(request: Request) {
-  const id = new URL(request.url).searchParams.get('id')?.trim()
+  const searchParams = new URL(request.url).searchParams
+  const id = searchParams.get('id')?.trim() || searchParams.get('barcode_id')?.trim()
   const backendUrl = process.env.ART_BACKEND_URL?.trim()
 
   if (backendUrl) {
@@ -25,6 +26,7 @@ export async function GET(request: Request) {
   if (!id) {
     return NextResponse.json(artworks.map((artwork) => ({
       qr_id: artwork.id,
+      barcode_id: artwork.id,
       title: artwork.title,
       description: artwork.description,
       image_url: artwork.image,
@@ -35,6 +37,7 @@ export async function GET(request: Request) {
   return artwork ? NextResponse.json({
     ...artwork,
     qr_id: artwork.id,
+    barcode_id: artwork.id,
     image_url: artwork.image,
   }) : NextResponse.json({ error: 'Artwork not found' }, { status: 404 })
 }
@@ -48,7 +51,8 @@ async function proxyWrite(request: Request, method: 'POST' | 'PUT') {
   try {
     const url = new URL(backendUrl)
     if (method === 'PUT') {
-      const id = new URL(request.url).searchParams.get('id')
+      const requestUrl = new URL(request.url)
+      const id = requestUrl.searchParams.get('id')?.trim() || requestUrl.searchParams.get('barcode_id')?.trim()
       if (id) url.searchParams.set('id', id)
     }
 
