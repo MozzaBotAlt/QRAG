@@ -31,7 +31,7 @@ export async function GET(request: Request) {
     })))
   }
 
-  const artwork = artworks.find((item) => item.id === id.toUpperCase())
+  const artwork = artworks.find((item) => item.id.toUpperCase() === id.toUpperCase())
   return artwork ? NextResponse.json({
     ...artwork,
     qr_id: artwork.id,
@@ -39,23 +39,44 @@ export async function GET(request: Request) {
   }) : NextResponse.json({ error: 'Artwork not found' }, { status: 404 })
 }
 
-export async function POST(request: Request) {
+async function proxyWrite(request: Request, method: 'POST' | 'PUT') {
   const backendUrl = process.env.ART_BACKEND_URL?.trim()
   if (!backendUrl) {
-    return NextResponse.json({ error: 'Artwork uploads are not configured' }, { status: 503 })
+    return NextResponse.json({ error: 'Artwork backend is not configured' }, { status: 503 })
   }
 
   try {
-    const upstream = await fetch(backendUrl, {
-      method: 'POST',
-      body: await request.formData(),
+    const url = new URL(backendUrl)
+    if (method === 'PUT') {
+      const id = new URL(request.url).searchParams.get('id')
+      if (id) url.searchParams.set('id', id)
+    }
+
+    const contentType = request.headers.get('content-type') ?? ''
+    const body = contentType.includes('multipart/form-data')
+      ? await request.formData()
+      : await request.text()
+    const upstream = await fetch(url, {
+      method,
+      body,
+      headers: contentType && !contentType.includes('multipart/form-data')
+        ? { 'content-type': contentType }
+        : undefined,
     })
     return new NextResponse(await upstream.text(), {
       status: upstream.status,
       headers: { 'content-type': upstream.headers.get('content-type') ?? 'application/json' },
     })
   } catch (error) {
-    console.error('Artwork backend POST failed', error)
+    console.error(`Artwork backend ${method} failed`, error)
     return NextResponse.json({ error: 'Artwork backend unavailable' }, { status: 502 })
   }
+}
+
+export async function POST(request: Request) {
+  return proxyWrite(request, 'POST')
+}
+
+export async function PUT(request: Request) {
+  return proxyWrite(request, 'PUT')
 }

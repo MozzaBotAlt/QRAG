@@ -1,9 +1,60 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { ArrowUpRight, Camera, CircleHelp, Menu, ScanLine, Sparkles, X } from 'lucide-react'
+import { ArrowUpRight, Camera, CircleHelp, Menu, ScanLine, X } from 'lucide-react'
 
 type Artwork = { id: string; title: string; artist: string; year: string; medium: string; description: string; image: string; accent: string }
+type ScannerMode = 'jsqr' | 'native'
+type BarcodeDetectorLike = {
+  new (options?: { formats: string[] }): {
+    detect: (source: HTMLVideoElement) => Promise<Array<{ rawValue?: string }>>
+  }
+}
+type QRScannerWindow = Window & {
+  jsQR?: (data: Uint8ClampedArray, width: number, height: number) => { data: string } | null
+  BarcodeDetector?: BarcodeDetectorLike
+}
+
+let jsQrPromise: Promise<void> | null = null
+
+function loadJsQr() {
+  const scanner = window as QRScannerWindow
+  if (scanner.jsQR) return Promise.resolve()
+  if (!jsQrPromise) {
+    jsQrPromise = new Promise((resolve, reject) => {
+      const script = document.createElement('script')
+      script.src = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js'
+      script.async = true
+      const timeout = window.setTimeout(() => reject(new Error('QR scanner library timed out.')), 10000)
+      script.onload = () => {
+        window.clearTimeout(timeout)
+        if (scanner.jsQR) resolve()
+        else reject(new Error('QR scanner library did not initialize.'))
+      }
+      script.onerror = () => {
+        window.clearTimeout(timeout)
+        reject(new Error('QR scanner library could not be loaded.'))
+      }
+      document.head.appendChild(script)
+    }).catch((error: unknown) => {
+      jsQrPromise = null
+      throw error
+    })
+  }
+  return jsQrPromise
+}
+
+function getScannedId(value: string) {
+  const content = value.trim()
+  try {
+    const url = new URL(content, window.location.origin)
+    const id = url.searchParams.get('id')
+    if (id) return id
+  } catch {
+    // Non-URL QR contents can still be entered as a work ID.
+  }
+  return content
+}
 
 const fallbackArt: Artwork[] = [
   { id: 'QAW-001', title: 'Blue Hour, Reassembled', artist: 'Mina Okafor', year: '2024', medium: 'Pigment, acrylic, found light', description: 'A study in the quiet tension between geometry and gesture. Okafor layers color like a signal searching for its source.', image: '/art-aurora.png', accent: 'cyan' },
@@ -18,12 +69,14 @@ export default function Page() {
   const [message, setMessage] = useState('')
   const [menuOpen, setMenuOpen] = useState(false)
   const [cameraOpen, setCameraOpen] = useState(false)
+  const [cameraStarting, setCameraStarting] = useState(false)
   const [cameraMessage, setCameraMessage] = useState('')
+  const [scannerMode, setScannerMode] = useState<ScannerMode>('jsqr')
   const videoRef = useRef<HTMLVideoElement>(null)
   const streamRef = useRef<MediaStream | null>(null)
 
   async function lookup(value: string) {
-    const clean = value.trim().toUpperCase()
+    const clean = getScannedId(value)
     if (!clean) return
     setMessage('Querying the archive…')
     try {
@@ -47,55 +100,132 @@ export default function Page() {
     }
   }
 
-  function demoScan(id: string) {
-    setCode(id)
-    lookup(id)
-  }
-
   function stopCamera() {
     streamRef.current?.getTracks().forEach((track) => track.stop())
+    if (videoRef.current) videoRef.current.srcObject = null
     streamRef.current = null
     setCameraOpen(false)
+    setCameraMessage('')
   }
 
   async function startCamera() {
-    if (!('BarcodeDetector' in window)) {
-      setCameraMessage('QR scanning is not supported in this browser. Enter the work ID instead.')
+    if (cameraStarting || cameraOpen) return
+    if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+      setCameraMessage('Camera access requires HTTPS or localhost. Open this site securely, or enter the work ID below.')
       return
     }
+
+    setCameraStarting(true)
+    setCameraMessage('Requesting camera access…')
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false })
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: 'environment' } },
+        audio: false,
+      })
+      let mode: ScannerMode = 'jsqr'
+      try {
+        await loadJsQr()
+      } catch (error) {
+        if (!(window as QRScannerWindow).BarcodeDetector) {
+          stream.getTracks().forEach((track) => track.stop())
+          throw error
+        }
+        mode = 'native'
+      }
       streamRef.current = stream
+      setScannerMode(mode)
       setCameraOpen(true)
       setCameraMessage('Point your camera at a QR code.')
-      requestAnimationFrame(() => {
-        if (videoRef.current) videoRef.current.srcObject = stream
-      })
-    } catch {
-      setCameraMessage('Camera access was blocked. Allow camera permission or enter the work ID instead.')
+    } catch (error) {
+      const errorName = error instanceof DOMException ? error.name : ''
+      if (errorName === 'NotAllowedError' || errorName === 'PermissionDeniedError') {
+        setCameraMessage('Camera access was denied. Allow camera permission in your browser settings, then try again.')
+      } else if (errorName === 'NotFoundError' || errorName === 'DevicesNotFoundError') {
+        setCameraMessage('No camera was found on this device.')
+      } else {
+        setCameraMessage(error instanceof Error ? error.message : 'Camera could not be started. Enter the work ID below.')
+      }
+    } finally {
+      setCameraStarting(false)
     }
   }
 
   useEffect(() => {
-    if (!cameraOpen || !videoRef.current || !('BarcodeDetector' in window)) return
-    const detector = new (window as Window & { BarcodeDetector: new (options?: { formats: string[] }) => { detect: (source: HTMLVideoElement) => Promise<Array<{ rawValue?: string }>> } }).BarcodeDetector({ formats: ['qr_code'] })
+    if (!cameraOpen) return
     let active = true
-    const scan = async () => {
-      if (!active || !videoRef.current || videoRef.current.readyState < 2) return active && requestAnimationFrame(scan)
-      try {
-        const codes = await detector.detect(videoRef.current)
-        const value = codes[0]?.rawValue
-        if (value) {
-          setCode(value)
-          stopCamera()
-          lookup(value)
-          return
-        }
-      } catch { /* camera frames can briefly be unavailable */ }
-      if (active) requestAnimationFrame(scan)
+    let frame = 0
+    let lastScan = 0
+    const canvas = document.createElement('canvas')
+    const context = canvas.getContext('2d', { willReadFrequently: true })
+    const scanner = window as QRScannerWindow
+    const Detector = scanner.BarcodeDetector
+    let detector: { detect: (source: HTMLVideoElement) => Promise<Array<{ rawValue?: string }>> } | null = null
+    try {
+      if (scannerMode === 'native' && Detector) detector = new Detector({ formats: ['qr_code'] })
+    } catch {
+      stopCamera()
+      setCameraMessage('This browser could not initialize QR scanning. Try entering the work ID below.')
+      return
     }
-    const frame = requestAnimationFrame(scan)
-    return () => { active = false; cancelAnimationFrame(frame) }
+    if (scannerMode === 'jsqr' && !context) {
+      stopCamera()
+      setCameraMessage('This browser could not initialize the QR scanner. Try entering the work ID below.')
+      return
+    }
+
+    const handleCode = (value: string) => {
+      setCode(getScannedId(value))
+      stopCamera()
+      lookup(value)
+    }
+
+    const scan = async () => {
+      if (!active) return
+      const video = videoRef.current
+      if (video && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+        const now = performance.now()
+        if (now - lastScan >= 120) {
+          lastScan = now
+          try {
+            if (scannerMode === 'jsqr' && scanner.jsQR && context) {
+              const scale = Math.min(1, 960 / Math.max(video.videoWidth, video.videoHeight))
+              const width = Math.max(1, Math.round(video.videoWidth * scale))
+              const height = Math.max(1, Math.round(video.videoHeight * scale))
+              if (canvas.width !== width || canvas.height !== height) {
+                canvas.width = width
+                canvas.height = height
+              }
+              context.drawImage(video, 0, 0, canvas.width, canvas.height)
+              const image = context.getImageData(0, 0, canvas.width, canvas.height)
+              const code = scanner.jsQR(image.data, image.width, image.height)
+              if (code?.data) return handleCode(code.data)
+            } else if (detector) {
+              const codes = await detector.detect(video)
+              if (!active) return
+              const value = codes[0]?.rawValue
+              if (value) return handleCode(value)
+            }
+          } catch {
+            // A transient frame read/decode failure should not stop the live scanner.
+          }
+        }
+      }
+      if (active) frame = requestAnimationFrame(scan)
+    }
+    frame = requestAnimationFrame(scan)
+    return () => {
+      active = false
+      cancelAnimationFrame(frame)
+    }
+  }, [cameraOpen, scannerMode])
+
+  useEffect(() => {
+    const video = videoRef.current
+    if (!cameraOpen || !video || !streamRef.current) return
+    video.srcObject = streamRef.current
+    void video.play().catch(() => {
+      setCameraMessage('Camera is active but video could not start. Check browser permissions and try again.')
+    })
   }, [cameraOpen])
 
   useEffect(() => () => { streamRef.current?.getTracks().forEach((track) => track.stop()) }, [])
@@ -128,8 +258,9 @@ export default function Page() {
         <div className="section-label"><span>01</span><span>IDENTIFY A WORK</span></div>
         <div className="scanner-grid">
           <div className="scanner-card">
-            <div className="scanner-visual"><div className="scan-corners" /><div className="scan-line" /><Camera /><button className="camera-trigger" onClick={startCamera} type="button">USE CAMERA</button></div>
-            <div className="scanner-details"><div><p className="eyebrow">READY TO DISCOVER?</p><h2>Point your camera<br />at the QR mark.</h2></div><p className="scanner-note">Your browser camera can scan supported QR codes. Or enter a work ID below.</p></div>
+            <div className="scanner-visual"><div className="scan-corners" /><div className="scan-line" /><Camera /><button className="camera-trigger" onClick={startCamera} disabled={cameraStarting || cameraOpen} type="button">{cameraStarting ? 'STARTING…' : 'USE CAMERA'}</button></div>
+            {!cameraOpen && cameraMessage && <p className="form-message" role="status">{cameraMessage}</p>}
+            <div className="scanner-details"><div><p className="eyebrow">READY TO DISCOVER?</p><h2>Point your camera<br />at the QR mark.</h2></div><p className="scanner-note">Scan with your camera, or enter a work ID below. Camera scanning requires HTTPS or localhost.</p></div>
             <div className="lookup-row"><label htmlFor="art-code">WORK ID</label><input id="art-code" value={code} onChange={(e) => setCode(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing && e.keyCode !== 229) lookup(code) }} placeholder="QAW-001" /><button onClick={() => lookup(code)}>LOOK UP <ArrowUpRight /></button></div>
             {message && <p className="form-message" role="status">{message}</p>}
           </div>
