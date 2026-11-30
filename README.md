@@ -1,4 +1,4 @@
-# Student Art Archive
+# QRAG (QR Art Gallery)
 
 A lightweight student artwork archive. The existing Next.js site remains available at `/`; the plain HTML, CSS, and JavaScript pages are `/index.html`, `/upload.html`, and `/artwork.html`. Uploads are compressed in the browser, stored as hosted image URLs, and recorded as metadata in Postgres.
 

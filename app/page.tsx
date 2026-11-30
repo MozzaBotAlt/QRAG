@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { ArrowUpRight, Camera, CircleHelp, Menu, ScanLine, X } from 'lucide-react'
+import { ArrowUpRight, Camera, CircleHelp, Menu, X } from 'lucide-react'
 
 type Artwork = { id: string; title: string; artist: string; year: string; medium: string; description: string; image: string; accent: string }
 type ScannerMode = 'zxing' | 'native'
@@ -309,49 +309,58 @@ export default function Page() {
   return (
     <main className="site-shell">
       <header className="topbar">
-        <a href="#top" className="wordmark" aria-label="QR Art World home"><span className="mark">/</span><span>QR ART<br /><b>WORLD</b></span></a>
-        <nav className={menuOpen ? 'nav-links is-open' : 'nav-links'} aria-label="Primary navigation">
-          <a href="#scan" onClick={() => setMenuOpen(false)}>Scan a work</a>
-          <a href="#gallery" onClick={() => setMenuOpen(false)}>The archive</a>
-          <a href="/upload.html" onClick={() => setMenuOpen(false)}>Add artwork</a>
-          <a href="#about" onClick={() => setMenuOpen(false)}>About</a>
+        <a href="#top" className="wordmark" aria-label="QR Art Gallery home">
+          <span className="mark" aria-hidden="true">QR</span>
+          <span className="wordmark-copy"><b>QRAG</b><small>QR Art Gallery</small></span>
+        </a>
+        <nav id="primary-navigation" className={menuOpen ? 'nav-links is-open' : 'nav-links'} aria-label="Primary navigation">
+          <a href="#gallery" onClick={() => setMenuOpen(false)}>Explore art</a>
+          <a href="#scan" onClick={() => setMenuOpen(false)}>Scan a label</a>
+          <a href="#about" onClick={() => setMenuOpen(false)}>Our story</a>
+          <a className="nav-cta" href="/upload.html" onClick={() => setMenuOpen(false)}>Share your art <ArrowUpRight aria-hidden="true" /></a>
         </nav>
-        <button className="menu-button" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle navigation">{menuOpen ? <X /> : <Menu />}</button>
+        <button className="menu-button" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={menuOpen} aria-controls="primary-navigation">{menuOpen ? <X /> : <Menu />}</button>
       </header>
 
       <section id="top" className="hero">
         <div className="hero-copy">
-          <p className="eyebrow"><span className="status-dot" /> DIGITAL ART INDEX / 01</p>
-          <h1>Every work<br /><em>has a signal.</em></h1>
-          <p className="hero-intro">Scan the mark. Meet the maker. QR Art World connects the art on your wall to the story behind it.</p>
-          <a className="text-link" href="#scan">Enter the archive <ArrowUpRight /></a>
+          <p className="eyebrow"><span className="status-dot" /> A GALLERY FOR STUDENT ARTISTS</p>
+          <h1>Art feels closer<br />with <em>its story.</em></h1>
+          <p className="hero-intro">Meet the students behind the work. QRAG brings the art, the artist, and the story together—one scan at a time.</p>
+          <div className="hero-actions">
+            <a className="button button-primary" href="#gallery">Explore the gallery <ArrowUpRight aria-hidden="true" /></a>
+            <a className="quiet-link" href="#scan">Have a QR label? Scan it</a>
+          </div>
         </div>
-        <div className="hero-orbit" aria-hidden="true"><div className="orbit-ring ring-one" /><div className="orbit-ring ring-two" /><div className="orbit-core"><ScanLine /></div><span>SCAN<br />TO<br />KNOW</span></div>
-        <div className="hero-index">001<br /><span>NEW VISIONS<br />IN PUBLIC VIEW</span></div>
+        <div className="hero-artwork">
+          <div className="hero-artwork-image"><img src="/art-aurora.png" alt="Colorful student artwork from the QRAG collection" /></div>
+          <div className="hero-artwork-caption"><span className="artwork-stamp">FROM THE COLLECTION</span><strong>Every piece has a person behind it.</strong><span>Curiosity is a good place to start.</span></div>
+          <span className="hero-note">MADE BY STUDENTS <span aria-hidden="true">·</span> SHARED WITH EVERYONE</span>
+        </div>
       </section>
 
       <section id="scan" className="scanner-section">
-        <div className="section-label"><span>01</span><span>IDENTIFY A WORK</span></div>
+        <div className="section-label"><span>01</span><span>FIND THE STORY</span></div>
         <div className="scanner-grid">
           <div className="scanner-card">
-            <div className="scanner-visual"><div className="scan-corners" /><div className="scan-line" /><Camera /><button className="camera-trigger" onClick={startCamera} disabled={cameraStarting || cameraOpen} type="button">{cameraStarting ? 'STARTING…' : 'USE CAMERA'}</button></div>
+            <div className="scanner-visual"><div className="scan-corners" /><Camera aria-hidden="true" /><p>Ready when you are</p><button className="camera-trigger" onClick={startCamera} disabled={cameraStarting || cameraOpen} type="button">{cameraStarting ? 'Starting camera…' : 'Open camera'}</button></div>
             {!cameraOpen && cameraMessage && <p className="form-message" role="status">{cameraMessage}</p>}
-            <div className="scanner-details"><div><p className="eyebrow">READY TO DISCOVER?</p><h2>Point your camera<br />at the artwork code.</h2></div><p className="scanner-note">Scan its QR or a browser-supported barcode, or enter the artwork ID. Camera access requires HTTPS or localhost.</p></div>
-            <div className="lookup-row"><label htmlFor="art-code">WORK ID</label><input id="art-code" value={code} onChange={(e) => setCode(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing && e.keyCode !== 229) lookup(code) }} placeholder="QAW-001" /><button onClick={() => lookup(code)}>LOOK UP <ArrowUpRight /></button></div>
+            <div className="scanner-details"><div><p className="eyebrow">A LABEL IN FRONT OF YOU?</p><h2>Let’s find<br />the story.</h2></div><p className="scanner-note">Scan the QR code or barcode with your camera, or enter the artwork ID below. No special app needed.</p></div>
+            <div className="lookup-row"><label htmlFor="art-code">ARTWORK ID</label><input id="art-code" value={code} onChange={(e) => setCode(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing && e.keyCode !== 229) lookup(code) }} placeholder="e.g. QAW-001" /><button onClick={() => lookup(code)}>Find artwork <ArrowUpRight aria-hidden="true" /></button></div>
             {message && <p className="form-message" role="status">{message}</p>}
           </div>
-          <aside className="how-it-works"><p className="eyebrow">HOW IT WORKS</p><div className="step"><span>01</span><p><b>SCAN</b><br />Find the QR mark beside a work.</p></div><div className="step"><span>02</span><p><b>CONNECT</b><br />The archive recognizes its unique ID.</p></div><div className="step"><span>03</span><p><b>LOOK CLOSER</b><br />Meet the artist and read the story.</p></div><div className="micro-note"><CircleHelp /> No app download. Just curiosity.</div></aside>
+          <aside className="how-it-works"><p className="eyebrow">THREE EASY STEPS</p><div className="step"><span>01</span><p><b>POINT</b><br />Open your camera and find the label.</p></div><div className="step"><span>02</span><p><b>DISCOVER</b><br />We’ll find the matching artwork.</p></div><div className="step"><span>03</span><p><b>MEET THE MAKER</b><br />Read the story in the artist’s own words.</p></div><div className="micro-note"><CircleHelp aria-hidden="true" /> No app download—just curiosity.</div></aside>
         </div>
       </section>
 
       <section id="gallery" className="gallery-section">
-        <div className="section-heading"><div><p className="eyebrow">02 / THE ARCHIVE</p><h2>Recent signals</h2></div><p>Three works. Three voices.<br />One living collection.</p></div>
-        <div className="art-grid">{artworks.map((art, index) => <button className={`art-card accent-${art.accent}`} key={art.id} onClick={() => setSelected(art)}><span className="art-number">0{index + 1}</span><img src={art.image} alt={art.title} /><span className="art-meta"><b>{art.title}</b><small>{art.artist} / {art.year}</small></span><ArrowUpRight className="card-arrow" /></button>)}</div>
+        <div className="section-heading"><div><p className="eyebrow">02 / FROM OUR COMMUNITY</p><h2>Stories in the making</h2></div><p>Student-made art, shared with care.<br />There’s always more to discover.</p></div>
+        <div className="art-grid">{artworks.map((art, index) => <button className={`art-card accent-${art.accent}`} key={art.id} onClick={() => setSelected(art)} aria-label={`Read about ${art.title} by ${art.artist}`}><span className="art-number">0{index + 1}</span><img src={art.image} alt="" loading="lazy" /><span className="art-meta"><b>{art.title}</b><small>{art.artist} <span aria-hidden="true">·</span> {art.year}</small></span><ArrowUpRight className="card-arrow" aria-hidden="true" /></button>)}</div>
       </section>
 
-      <section id="about" className="about-section"><div className="section-label"><span>03</span><span>WHY THIS EXISTS</span></div><h2>Art should never<br /><em>lose its context.</em></h2><p>QR Art World is a small, open index for the people, process, and perspective hidden behind the finished image.</p><a className="text-link" href="#scan">Start exploring <ArrowUpRight /></a></section>
+      <section id="about" className="about-section"><div className="section-label"><span>03</span><span>WHY QRAG EXISTS</span></div><h2>Every artist<br />deserves to <em>be seen.</em></h2><p>QR Art Gallery keeps the people and process close to the work. A simple scan gives student artists a place to share what inspired them—and lets the rest of us look a little closer.</p><a className="quiet-link" href="/upload.html">Share your work <ArrowUpRight aria-hidden="true" /></a></section>
 
-      <footer><a href="#top" className="wordmark"><span className="mark">/</span><span>QR ART<br /><b>WORLD</b></span></a><p>THE ARTWORK IS THE MESSAGE.<br />THE QR IS THE INVITATION.</p><span>© 2025 / QAW</span></footer>
+      <footer><a href="#top" className="wordmark" aria-label="QR Art Gallery home"><span className="mark" aria-hidden="true">QR</span><span className="wordmark-copy"><b>QRAG</b><small>QR Art Gallery</small></span></a><p>MADE BY STUDENTS.<br />SHARED WITH EVERYONE.</p><span>QRAG <span aria-hidden="true">·</span> QR ART GALLERY</span></footer>
 
       {cameraOpen && <div className="modal-backdrop" role="presentation"><article className="camera-modal" role="dialog" aria-modal="true" aria-label="Scan QR code"><button className="close-modal" onClick={stopCamera} aria-label="Close camera"><X /></button><video ref={videoRef} autoPlay muted playsInline /><p className="eyebrow">LIVE QR SCANNER</p><p>{cameraMessage}</p></article></div>}
 

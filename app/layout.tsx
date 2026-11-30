@@ -3,34 +3,28 @@ import type { Metadata, Viewport } from 'next'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'QR Art World — Every work has a signal',
-  description: 'Scan the mark. Meet the maker. Explore the living art archive.',
-  generator: 'v0.app',
+  title: 'QRAG — QR Art Gallery',
+  description: 'A welcoming gallery for student artists. Meet the maker and discover the story behind each work.',
   icons: {
     icon: [
       {
-        url: '/icon-light-32x32.png',
-        media: '(prefers-color-scheme: light)',
-      },
-      {
-        url: '/icon-dark-32x32.png',
+        url: '/mrsm.png',
         media: '(prefers-color-scheme: dark)',
       },
       {
-        url: '/icon.svg',
+        url: '/mrsm.svg',
         type: 'image/svg+xml',
       },
     ],
-    apple: '/apple-icon.png',
+    apple: '/mrsm.png',
   },
 }
 
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  maximumScale: 1,
-  colorScheme: 'dark',
-  themeColor: '#0c1111',
+  colorScheme: 'light',
+  themeColor: '#f7f4ed',
 }
 
 export default function RootLayout({

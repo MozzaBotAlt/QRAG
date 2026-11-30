@@ -20,7 +20,7 @@ async function loadArtwork() {
     const imageUrl = artwork.image_url || artwork.image
     if (!imageUrl || !(artwork.barcode_id || artwork.qr_id)) throw new Error('The artwork record is incomplete.')
 
-    document.title = `${artwork.title || 'Artwork'} — Student Art Archive`
+    document.title = `${artwork.title || 'Artwork'} — QRAG`
     document.querySelector('#detail-id').textContent = `BARCODE ID / ${artwork.barcode_id || artwork.qr_id}`
     document.querySelector('#detail-title').textContent = artwork.title || 'Untitled artwork'
     document.querySelector('#detail-description').textContent = artwork.description || 'No description provided.'
