@@ -97,7 +97,10 @@ form.addEventListener('submit', async (event) => {
     formData.set('description', form.elements.description.value.trim())
     formData.set('image', compressed, compressed.name)
 
-    const response = await fetch('/api/artworks', { method: 'POST', body: formData })
+    const response = await fetch(`${ART_BACKEND_URL}/api/artworks`, {
+      method: "POST",
+      body: formData,
+    });
     const record = await response.json()
     if (!response.ok) throw new Error(record.error || `Upload failed (${response.status}).`)
     const publicId = record.barcode_id || record.qr_id
