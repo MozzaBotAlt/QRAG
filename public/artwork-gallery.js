@@ -29,7 +29,7 @@ function makeCard(artwork) {
   description.textContent = artwork.description || 'No description provided.'
   const link = document.createElement('a')
   link.textContent = 'View artwork ↗'
-  link.href = `/artwork.html?id=${encodeURIComponent(artwork.barcode_id || artwork.qr_id || artwork.id || '')}`
+  link.href = `${ART_BACKEND_URL}/artwork.html?id=${encodeURIComponent(artwork.barcode_id || artwork.qr_id || artwork.id || '')}`
   copy.append(title, description, link)
   card.append(image, copy)
   return card
@@ -37,7 +37,7 @@ function makeCard(artwork) {
 
 async function loadGallery() {
   try {
-    const response = await fetch('/api/artworks', { headers: { Accept: 'application/json' } })
+    const response = await fetch(`${ART_BACKEND_URL}/api/artworks`, { headers: { Accept: 'application/json' } })
     if (!response.ok) throw new Error(`Gallery request failed (${response.status})`)
     const result = await response.json()
     const artworks = Array.isArray(result) ? result : result.artworks

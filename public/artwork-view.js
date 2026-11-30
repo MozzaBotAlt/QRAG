@@ -12,7 +12,7 @@ async function loadArtwork() {
   }
 
   try {
-    const response = await fetch(`/api/artworks?id=${encodeURIComponent(artworkId)}`, {
+    const response = await fetch(`${ART_BACKEND_URL}/api/artworks?id=${encodeURIComponent(artworkId)}`, {
       headers: { Accept: 'application/json' },
     })
     const artwork = await response.json()

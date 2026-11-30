@@ -89,6 +89,20 @@ h1 em { color: var(--accent); font-family: Georgia, 'Times New Roman', serif; fo
 .detail-description { color: #53645a; font-size: 15px; line-height: 1.8; margin: 25px 0; overflow-wrap: anywhere; white-space: pre-wrap; }
 footer { align-items: center; border-top: 1px solid var(--line); color: var(--muted); display: flex; font-size: 10px; justify-content: space-between; letter-spacing: .1em; padding: 22px clamp(22px, 6vw, 88px); }
 
+.brand-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
+  min-height: 10px;
+  padding-top: 2.5px;
+  border-top: 1px solid rgba(151, 185, 218, 0.13);
+  color: #8fa4b8;
+  font-size: 0.60rem;
+  letter-spacing: 0.04em;
+}
+
+
 @media (max-width: 760px) {
   .site-header { gap: 18px; padding: 15px 20px; }
   nav { gap: 17px; }
