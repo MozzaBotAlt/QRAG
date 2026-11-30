@@ -30,7 +30,7 @@ The camera scanner uses the browser's native `BarcodeDetector` when available an
    app.use('/api/artworks', createQrAGRouter({ pool }))
    ```
 
-4. Configure the Express deployment with `DATABASE_URL` and either `CLOUDINARY_URL` or `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET`. Optionally set `CLOUDINARY_FOLDER`. Configure the frontend's `ART_BACKEND_URL` to the mounted `/api/artworks` route.
+4. Configure the Express deployment with `DATABASE_URL` and either `CLOUDINARY_URL` or `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET`. Optionally set `CLOUDINARY_FOLDER`. Configure the frontend's `ART_BACKEND_URL` to the mounted `/api/artworks` route. --done
 
 The feed returns up to 200 newest records as an array. `GET /api/artworks?id=<barcode_id>` (or `?barcode_id=<barcode_id>`) returns one record; the legacy `qr_id` is also accepted. `POST /api/artworks` accepts multipart fields `title`, `description`, and `image`, then returns the saved row with its generated `barcode_id` and legacy `qr_id`. `PUT /api/artworks?id=<barcode_id>` updates any supplied `title` and/or `description` field using JSON or multipart data, and optionally replaces the image with an `image` file. It returns 404 for an unknown ID and 400 for invalid or empty updates. When replacing an image, the previous Cloudinary file is removed after the database update succeeds.
 
