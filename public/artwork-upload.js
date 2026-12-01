@@ -97,7 +97,7 @@ form.addEventListener('submit', async (event) => {
     formData.set('description', form.elements.description.value.trim())
     formData.set('image', compressed, compressed.name)
 
-    const response = await fetch(`${ART_BACKEND_URL}/api/artworks`, {
+    const response = await fetch('/api/artworks', {
       method: "POST",
       body: formData,
     });
@@ -107,7 +107,7 @@ form.addEventListener('submit', async (event) => {
     if (!publicId) throw new Error('The server saved the artwork but did not return its barcode ID.')
 
     artworkBarcodeId = publicId
-    artworkUrl = new URL(`${ART_BACKEND_URL}/artwork.html`, window.location.href)
+    artworkUrl = new URL('/artwork.html', window.location.origin)
     artworkUrl.searchParams.set('id', publicId)
     qrElement.replaceChildren()
     new QRCode(qrElement, {

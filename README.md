@@ -9,28 +9,23 @@ pnpm install
 pnpm dev
 ```
 
-Set `ART_BACKEND_URL` in `.env.local` to the full Express artwork endpoint, for example `https://your-backend.example.com/api/artworks`. The Next.js `/api/artworks` route proxies gallery reads, QR ID lookups, uploads, and updates, so browser pages use a same-origin API.
+Set `ART_BACKEND_URL` in `.env.local` to the full Express artwork endpoint:
+
+```dotenv
+ART_BACKEND_URL=https://your-backend.example.com/api/artworks
+```
+
+In Vercel, add the same variable under **Project Settings → Environment Variables** for each environment (Preview and Production as needed), then redeploy. Keep it server-only: do not rename it to `NEXT_PUBLIC_ART_BACKEND_URL`. Both the Next.js pages and the plain HTML pages call the same-origin `/api/artworks` route; that route proxies reads, QR ID lookups, uploads, and updates to Express. This avoids browser-to-Render CORS configuration and keeps the backend URL out of browser code. Locally, restart `pnpm dev` after changing `.env.local`.
 
 The camera scanner uses the browser's native `BarcodeDetector` when available and falls back to ZXing for QR and linear barcodes. Browsers require camera access over HTTPS or `localhost`; scanned image frames are not uploaded.
 
-## Connect an existing Express + Neon backend
+## Backend and Cloudinary
 
-1. Apply [`backend/schema.sql`](backend/schema.sql) to the Neon database. It creates a unique `barcode_id` for new rows and backfills existing artwork.
-2. Use the existing [`backend/index.js`](backend/index.js) wrapper and mount its router from your Express server. The backend needs `express`, `multer`, `pg`, and `cloudinary` (use existing installed dependencies where available).
-3. Configure the Postgres pool and mount the router:
+The Express service at `ART_BACKEND_URL` owns database writes and Cloudinary uploads. Configure `DATABASE_URL` and either `CLOUDINARY_URL` or `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` in the backend host's environment (Render for this deployment). Optionally configure `CLOUDINARY_FOLDER`. Never put these credentials in Vercel variables or frontend code.
 
-   ```js
-   import express from 'express'
-   import pg from 'pg'
-   import { createQrAGRouter } from './backend/index.js'
+The backend should accept `GET /api/artworks` for a list, `GET /api/artworks?id=<barcode_id>` (or `?barcode_id=...`) for one record, `POST /api/artworks` as multipart fields `title`, `description`, and `image`, and `PUT /api/artworks?id=<barcode_id>` to update metadata and optionally replace `image`. Return JSON records with `barcode_id` (or legacy `qr_id`), `title`, `description`, and `image_url`. The backend uploads image bytes to Cloudinary and returns its hosted `image_url`; the browser displays that URL, while the database stores metadata and image references. The frontend compresses images before sending them through the Next.js proxy, so Cloudinary secrets never reach the user’s browser.
 
-   const app = express()
-   const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL })
-   app.use(express.json({ limit: '1mb' }))
-   app.use('/api/artworks', createQrAGRouter({ pool }))
-   ```
-
-4. Configure the Express deployment with `DATABASE_URL` and either `CLOUDINARY_URL` or `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET`. Optionally set `CLOUDINARY_FOLDER`. Configure the frontend's `ART_BACKEND_URL` to the mounted `/api/artworks` route. --done
+The QR label points to this site's `/artwork.html?id=<barcode_id>` page, not to the Render API. A label generated locally will use the local site origin; generate production labels from the deployed site so they open for users.
 
 The feed returns up to 200 newest records as an array. `GET /api/artworks?id=<barcode_id>` (or `?barcode_id=<barcode_id>`) returns one record; the legacy `qr_id` is also accepted. `POST /api/artworks` accepts multipart fields `title`, `description`, and `image`, then returns the saved row with its generated `barcode_id` and legacy `qr_id`. `PUT /api/artworks?id=<barcode_id>` updates any supplied `title` and/or `description` field using JSON or multipart data, and optionally replaces the image with an `image` file. It returns 404 for an unknown ID and 400 for invalid or empty updates. When replacing an image, the previous Cloudinary file is removed after the database update succeeds.
 
