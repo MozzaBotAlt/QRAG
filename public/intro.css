@@ -1,24 +1,12 @@
-* {
-    box-sizing: border-box;
-}
-
-html,
-body {
-    min-height: 100%;
-    margin: 0;
-}
-
-body {
+.intro {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: grid;
+    place-items: center;
     background: #080b12;
     color: #f2f5ff;
     font-family: "Segoe UI", Arial, sans-serif;
-}
-
-.intro {
-    display: grid;
-    min-height: 100vh;
-    min-height: 100svh;
-    place-items: center;
     animation: intro-exit 650ms ease 1.05s forwards;
 }
 

@@ -9,13 +9,13 @@ pnpm install
 pnpm dev
 ```
 
-Set `ART_BACKEND_URL` in `.env.local` to the full Express artwork endpoint:
+The app uses the production artwork backend by default. To override it locally or in Vercel, set `ART_BACKEND_URL` to either the backend base URL or the full artwork endpoint:
 
 ```dotenv
-ART_BACKEND_URL=https://your-backend.example.com/api/artworks
+ART_BACKEND_URL=https://gapim.onrender.com
 ```
 
-In Vercel, add the same variable under **Project Settings → Environment Variables** for each environment (Preview and Production as needed), then redeploy. Keep it server-only: do not rename it to `NEXT_PUBLIC_ART_BACKEND_URL`. Both the Next.js pages and the plain HTML pages call the same-origin `/api/artworks` route; that route proxies reads, QR ID lookups, uploads, and updates to Express. This avoids browser-to-Render CORS configuration and keeps the backend URL out of browser code. Locally, restart `pnpm dev` after changing `.env.local`.
+The app adds `/api/artworks` when only a backend base URL is provided. In Vercel, add an override under **Project Settings → Environment Variables** only if needed, then redeploy. Keep it server-only: do not rename it to `NEXT_PUBLIC_ART_BACKEND_URL`. Both the Next.js pages and the plain HTML pages call the same-origin `/api/artworks` route; that route proxies reads, QR ID lookups, uploads, and updates to Express. This avoids browser-to-Render CORS configuration and keeps the backend URL out of browser code. Locally, restart `pnpm dev` after changing `.env.local`.
 
 The camera scanner uses the browser's native `BarcodeDetector` when available and falls back to ZXing for QR and linear barcodes. Browsers require camera access over HTTPS or `localhost`; scanned image frames are not uploaded.
 

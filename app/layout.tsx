@@ -1,5 +1,6 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
+import Intro from '../components/intro'
 import './globals.css'
 
 export const metadata: Metadata = {
@@ -34,7 +35,11 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
+      <head>
+        <link rel="stylesheet" href="/intro.css" />
+      </head>
       <body className="antialiased">
+        <Intro />
         {children}
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
