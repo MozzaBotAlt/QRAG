@@ -20,8 +20,8 @@ export default function Intro() {
   return (
     <div className="intro" aria-label="QR Art Gallery" aria-hidden="true">
       <div className="intro-brand">
-        <span className="brand-mark" aria-hidden="true">QR</span>
-        <span className="brand-name">QRAG</span>
+        <span className="brand-mark" aria-hidden="true">M</span>
+        <span className="brand-name">MozzaBot</span>
       </div>
     </div>
   )

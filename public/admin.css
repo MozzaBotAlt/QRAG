@@ -1,0 +1,256 @@
+.admin-page {
+  margin: 0 auto;
+  max-width: 1440px;
+  min-height: calc(100vh - 125px);
+  padding: clamp(36px, 6vw, 76px) clamp(20px, 5vw, 70px);
+}
+
+.admin-login {
+  margin: 30px auto;
+  max-width: 480px;
+}
+
+.admin-login h1,
+.admin-heading h1 {
+  font-size: clamp(38px, 5vw, 58px);
+}
+
+.admin-login form {
+  display: flex;
+  flex-direction: column;
+  margin-top: 28px;
+}
+
+.admin-login input,
+.records-heading input,
+.editor-panel input:not([type=file]),
+.editor-panel textarea {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  color: var(--ink);
+  padding: 12px;
+  width: 100%;
+}
+
+.admin-login .button {
+  align-self: flex-start;
+  margin-top: 20px;
+}
+
+.admin-heading {
+  align-items: flex-start;
+  display: flex;
+  gap: 20px;
+  justify-content: space-between;
+}
+
+.admin-summary {
+  align-items: center;
+  display: flex;
+  gap: 18px;
+  margin: 25px 0;
+  padding: 18px 24px;
+}
+
+.summary-label {
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: .12em;
+}
+
+.admin-summary strong {
+  font-size: 28px;
+}
+
+#archive-status {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.archive-limit {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+  margin: -10px 0 22px;
+}
+
+.admin-workspace {
+  align-items: start;
+  display: grid;
+  gap: 20px;
+  grid-template-columns: minmax(280px, .8fr) minmax(0, 1.2fr);
+}
+
+.records-panel,
+.editor-panel {
+  min-width: 0;
+}
+
+.records-heading {
+  display: grid;
+  gap: 15px;
+}
+
+.records-heading h2,
+.editor-panel h2 {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 28px;
+  font-weight: 400;
+}
+
+.artwork-list {
+  display: grid;
+  gap: 9px;
+  margin-top: 18px;
+  max-height: 65vh;
+  overflow: auto;
+}
+
+.record-option {
+  align-items: center;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--ink);
+  cursor: pointer;
+  display: flex;
+  gap: 12px;
+  min-width: 0;
+  padding: 10px;
+  text-align: left;
+  width: 100%;
+}
+
+.record-option[aria-pressed='true'] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.record-option img {
+  background: var(--surface-muted);
+  border-radius: 7px;
+  flex: 0 0 52px;
+  height: 52px;
+  object-fit: cover;
+  width: 52px;
+}
+
+.record-option-copy {
+  min-width: 0;
+}
+
+.record-option-copy strong,
+.record-option-copy small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.record-option-copy strong {
+  font-size: 13px;
+}
+
+.record-option-copy small {
+  color: var(--muted);
+  font-size: 10px;
+  margin-top: 5px;
+}
+
+.editor-panel form {
+  display: flex;
+  flex-direction: column;
+  margin-top: 20px;
+}
+
+.editor-panel .field-label:not(:first-child) {
+  margin-top: 17px;
+}
+
+.editor-panel textarea {
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.editor-panel input[type=file] {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.editor-panel .button {
+  align-self: flex-start;
+  margin-top: 20px;
+}
+
+.current-image-wrap {
+  margin-bottom: 14px;
+}
+
+.current-image-wrap img {
+  background: var(--surface-muted);
+  border-radius: 10px;
+  max-height: 300px;
+  object-fit: contain;
+  width: 100%;
+}
+
+.record-data {
+  border-top: 1px solid var(--line);
+  margin-top: 22px;
+  padding-top: 18px;
+}
+
+.record-data h3 {
+  font-size: 12px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.record-data dl {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: minmax(100px, .35fr) minmax(0, 1fr);
+  margin: 14px 0 0;
+}
+
+.record-data dt {
+  color: var(--muted);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.record-data dd {
+  font-size: 11px;
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.visually-hidden {
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+
+@media (max-width: 800px) {
+  .admin-workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .artwork-list {
+    max-height: 340px;
+  }
+}
+
+@media (max-width: 520px) {
+  .admin-heading,
+  .admin-summary {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

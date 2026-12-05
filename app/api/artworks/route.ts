@@ -1,20 +1,13 @@
 import { NextResponse } from 'next/server'
-
-const DEFAULT_BACKEND_URL = 'https://gapim.onrender.com/api/artworks'
-
-function getBackendUrl() {
-  const configuredUrl = process.env.ART_BACKEND_URL?.trim() || DEFAULT_BACKEND_URL
-  const url = new URL(configuredUrl)
-  if (url.pathname === '/') url.pathname = '/api/artworks'
-  return url
-}
+import { isAdminRequest } from '@/lib/admin-auth'
+import { getArtworksBackendUrl } from '@/lib/artworks-backend'
 
 export async function GET(request: Request) {
   const searchParams = new URL(request.url).searchParams
   const id = searchParams.get('id')?.trim() || searchParams.get('barcode_id')?.trim()
 
   try {
-    const url = getBackendUrl()
+    const url = getArtworksBackendUrl()
     if (id) url.searchParams.set('id', id)
     const upstream = await fetch(url, { cache: 'no-store' })
     return new NextResponse(await upstream.text(), {
@@ -29,7 +22,7 @@ export async function GET(request: Request) {
 
 async function proxyWrite(request: Request, method: 'POST' | 'PUT') {
   try {
-    const url = getBackendUrl()
+    const url = getArtworksBackendUrl()
     if (method === 'PUT') {
       const requestUrl = new URL(request.url)
       const id = requestUrl.searchParams.get('id')?.trim() || requestUrl.searchParams.get('barcode_id')?.trim()
@@ -62,5 +55,8 @@ export async function POST(request: Request) {
 }
 
 export async function PUT(request: Request) {
+  if (!isAdminRequest(request)) {
+    return NextResponse.json({ error: 'Admin sign-in is required.' }, { status: 401 })
+  }
   return proxyWrite(request, 'PUT')
 }

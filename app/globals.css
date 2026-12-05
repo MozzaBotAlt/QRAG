@@ -3,6 +3,7 @@
 @import 'shadcn/tailwind.css';
 
 :root {
+  color-scheme: light;
   --ink: #263b32;
   --paper: #f7f4ed;
   --surface: #fffdf8;
@@ -15,6 +16,24 @@
   --gold: #d9b66f;
   --forest: #344b3f;
   --shadow: 0 24px 70px rgba(38, 59, 50, .1);
+  --header-bg: rgba(247, 244, 237, .92);
+}
+
+html[data-theme='dark'] {
+  color-scheme: dark;
+  --ink: #e7eee8;
+  --paper: #121915;
+  --surface: #1d2822;
+  --surface-muted: #29362f;
+  --muted: #a7b5aa;
+  --line: rgba(202, 220, 207, .18);
+  --accent: #e29a7e;
+  --accent-dark: #f0ad91;
+  --sage: #34463a;
+  --gold: #d9b66f;
+  --forest: #344b3f;
+  --shadow: 0 24px 70px rgba(0, 0, 0, .3);
+  --header-bg: rgba(18, 25, 21, .94);
 }
 
 * { box-sizing: border-box; }
@@ -38,7 +57,7 @@ a:focus-visible, button:focus-visible, input:focus-visible {
 .topbar {
   align-items: center;
   backdrop-filter: blur(14px);
-  background: rgba(247, 244, 237, .92);
+  background: var(--header-bg);
   border-bottom: 1px solid var(--line);
   display: flex;
   justify-content: space-between;

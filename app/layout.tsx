@@ -37,6 +37,7 @@ export default function RootLayout({
     <html lang="en">
       <head>
         <link rel="stylesheet" href="/intro.css" />
+        <link rel="stylesheet" href="/theme.css" />
       </head>
       <body className="antialiased">
         <Intro />

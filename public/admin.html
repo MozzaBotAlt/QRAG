@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f7f4ed">
+    <title>Admin control room — QRAG</title>
+    <link rel="stylesheet" href="/artwork-app.css">
+    <link rel="stylesheet" href="/intro.css">
+    <link rel="stylesheet" href="/theme.css">
+    <link rel="stylesheet" href="/admin.css">
+    <script src="/theme.js" defer></script>
+    <script src="/intro.js" defer></script>
+    <script src="/admin.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="QR Art Gallery home">QRAG <span>QR ART GALLERY</span></a>
+      <nav aria-label="Main navigation">
+        <a href="/index.html">Gallery</a>
+        <a href="/upload.html">Add artwork</a>
+        <button class="theme-toggle" type="button">Dark mode</button>
+      </nav>
+    </header>
+    <main class="admin-page">
+      <section id="login-panel" class="admin-login panel">
+        <p class="eyebrow">PRIVATE AREA</p>
+        <h1>Admin control room</h1>
+        <p class="lede">Sign in to review and update artwork in the archive.</p>
+        <form id="login-form">
+          <label class="field-label" for="admin-password">Admin password</label>
+          <input id="admin-password" name="password" type="password" autocomplete="current-password" required>
+          <button class="button button-primary" type="submit">Sign in</button>
+          <p id="login-status" class="status-message" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <section id="admin-dashboard" hidden>
+        <div class="admin-heading">
+          <div>
+            <p class="eyebrow">QRAG / ADMIN</p>
+            <h1>Control room</h1>
+            <p class="lede">Review every stored artwork record and update its title, description, or image.</p>
+          </div>
+          <button id="logout-button" class="button button-secondary" type="button">Sign out</button>
+        </div>
+        <div class="admin-summary panel">
+          <span class="summary-label">ARTWORKS IN ARCHIVE</span>
+          <strong id="artwork-count">—</strong>
+          <span id="archive-status" role="status" aria-live="polite">Loading archive…</span>
+        </div>
+        <p class="archive-limit">The artwork service currently returns up to 200 newest records. Older records require pagination support in the backend.</p>
+        <div class="admin-workspace">
+          <section class="panel records-panel" aria-labelledby="records-title">
+            <div class="records-heading">
+              <h2 id="records-title">All records</h2>
+              <label class="visually-hidden" for="artwork-search">Search records</label>
+              <input id="artwork-search" type="search" placeholder="Search title, ID, or details">
+            </div>
+            <div id="artwork-list" class="artwork-list"></div>
+          </section>
+          <section class="panel editor-panel" aria-labelledby="editor-title">
+            <p class="eyebrow">RECORD DETAILS</p>
+            <h2 id="editor-title">Choose an artwork</h2>
+            <p id="editor-empty" class="field-help">Select a record to review all stored fields and make changes.</p>
+            <form id="artwork-editor" hidden>
+              <div id="current-image-wrap" class="current-image-wrap" hidden>
+                <img id="current-image" alt="Current artwork">
+              </div>
+              <label class="field-label" for="edit-title">Title</label>
+              <input id="edit-title" name="title" maxlength="160" required>
+              <label class="field-label" for="edit-description">Description</label>
+              <textarea id="edit-description" name="description" rows="5" maxlength="5000"></textarea>
+              <label class="field-label" for="edit-image">Replace image</label>
+              <input id="edit-image" name="image" type="file" accept="image/jpeg,image/png,image/webp">
+              <p class="field-help">Optional. Images are resized before being sent to the artwork service.</p>
+              <button id="save-artwork" class="button button-primary" type="submit">Save changes</button>
+              <p id="editor-status" class="status-message" role="status" aria-live="polite"></p>
+            </form>
+            <div id="record-data" class="record-data" hidden>
+              <h3>All stored fields</h3>
+              <dl id="record-fields"></dl>
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+    <footer><span>QRAG · QR ART GALLERY</span><a href="/index.html">Back to gallery ↗</a></footer>
+  </body>
+</html>

@@ -1,6 +1,6 @@
 # QRAG (QR Art Gallery)
 
-A lightweight student artwork archive. The existing Next.js site remains available at `/`; the plain HTML, CSS, and JavaScript pages are `/index.html`, `/upload.html`, and `/artwork.html`. Uploads are compressed in the browser, stored as hosted image URLs, and recorded as metadata in Postgres.
+A lightweight student artwork archive. The existing Next.js site remains available at `/`; the plain HTML, CSS, and JavaScript pages are `/index.html`, `/upload.html`, `/artwork.html`, and `/admin.html`. Uploads are compressed in the browser, stored as hosted image URLs, and recorded as metadata in Postgres.
 
 ## Run the frontend
 
@@ -16,6 +16,12 @@ ART_BACKEND_URL=https://gapim.onrender.com
 ```
 
 The app adds `/api/artworks` when only a backend base URL is provided. In Vercel, add an override under **Project Settings → Environment Variables** only if needed, then redeploy. Keep it server-only: do not rename it to `NEXT_PUBLIC_ART_BACKEND_URL`. Both the Next.js pages and the plain HTML pages call the same-origin `/api/artworks` route; that route proxies reads, QR ID lookups, uploads, and updates to Express. This avoids browser-to-Render CORS configuration and keeps the backend URL out of browser code. Locally, restart `pnpm dev` after changing `.env.local`.
+
+## Admin control room
+
+Open `/admin.html` and sign in with the server-only `ADMIN_PASSWORD` environment variable. Set a long, unique password in `.env.local` for local work and in Vercel's environment settings for production. The password is never sent to the artwork backend; a signed, HTTP-only, same-site session cookie protects admin listing and update routes, including the legacy update endpoint. Admins can inspect every field returned for an artwork and update its title, description, or image. Image replacement still uses the backend's Cloudinary upload. The backend itself should also require admin authorization for direct update requests.
+
+The current artwork API returns at most 200 newest records. The dashboard can only show records the backend returns; older records require pagination support from the backend. Deletion is not exposed because the documented backend API has no delete operation. The light/dark mode preference is shared across the app and static pages.
 
 The camera scanner uses the browser's native `BarcodeDetector` when available and falls back to ZXing for QR and linear barcodes. Browsers require camera access over HTTPS or `localhost`; scanned image frames are not uploaded.
 
