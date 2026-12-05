@@ -19,7 +19,7 @@ The app adds `/api/artworks` when only a backend base URL is provided. In Vercel
 
 ## Admin control room
 
-Open `/admin.html` and sign in with the server-only `ADMIN_PASSWORD` environment variable. Set a long, unique password in `.env.local` for local work and in Vercel's environment settings for production. The password is never sent to the artwork backend; a signed, HTTP-only, same-site session cookie protects admin listing and update routes, including the legacy update endpoint. Admins can inspect every field returned for an artwork and update its title, description, or image. Image replacement still uses the backend's Cloudinary upload. The backend itself should also require admin authorization for direct update requests.
+Open `/admin` (or `/admin.html`) and sign in with the server-only `ADMIN_PASSWORD` environment variable. Set a long, unique password in `.env.local` for local work and in Vercel's environment settings for production. The password is never sent to the artwork backend; a signed, HTTP-only, same-site session cookie protects admin listing and update routes, including the legacy update endpoint. Admins can inspect every field returned for an artwork and update its title, description, or image. Image replacement still uses the backend's Cloudinary upload. The backend itself should also require admin authorization for direct update requests.
 
 The current artwork API returns at most 200 newest records. The dashboard can only show records the backend returns; older records require pagination support from the backend. Deletion is not exposed because the documented backend API has no delete operation. The light/dark mode preference is shared across the app and static pages.
 

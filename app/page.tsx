@@ -319,7 +319,7 @@ export default function Page() {
           <a href="#scan" onClick={() => setMenuOpen(false)}>Scan a label</a>
           <a href="#about" onClick={() => setMenuOpen(false)}>Our story</a>
           <ThemeToggle />
-          <a href="/admin.html" onClick={() => setMenuOpen(false)}>Admin</a>
+          <a href="/admin" onClick={() => setMenuOpen(false)}>Admin</a>
           <a className="nav-cta" href="/upload.html" onClick={() => setMenuOpen(false)}>Share your art <ArrowUpRight aria-hidden="true" /></a>
         </nav>
         <button className="menu-button" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={menuOpen} aria-controls="primary-navigation">{menuOpen ? <X /> : <Menu />}</button>
