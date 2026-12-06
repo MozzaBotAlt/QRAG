@@ -29,6 +29,8 @@ The camera scanner uses the browser's native `BarcodeDetector` when available an
 
 The Express service at `ART_BACKEND_URL` owns database writes and Cloudinary uploads. Configure `DATABASE_URL` and either `CLOUDINARY_URL` or `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` in the backend host's environment (Render for this deployment). Optionally configure `CLOUDINARY_FOLDER`. Never put these credentials in Vercel variables or frontend code.
 
+A ready-to-copy Express/TypeScript backend starter with the Postgres schema, Cloudinary uploads, admin update authorization, and Render setup steps is in [backend-template/README.md](./backend-template/README.md). Set the same random `ADMIN_API_TOKEN` on the backend and `ART_BACKEND_ADMIN_TOKEN` on the frontend so the admin proxy can authenticate updates.
+
 The backend should accept `GET /api/artworks` for a list, `GET /api/artworks?id=<barcode_id>` (or `?barcode_id=...`) for one record, `POST /api/artworks` as multipart fields `title`, `description`, and `image`, and `PUT /api/artworks?id=<barcode_id>` to update metadata and optionally replace `image`. Return JSON records with `barcode_id` (or legacy `qr_id`), `title`, `description`, and `image_url`. The backend uploads image bytes to Cloudinary and returns its hosted `image_url`; the browser displays that URL, while the database stores metadata and image references. The frontend compresses images before sending them through the Next.js proxy, so Cloudinary secrets never reach the user’s browser.
 
 The QR label points to this site's `/artwork.html?id=<barcode_id>` page, not to the Render API. A label generated locally will use the local site origin; generate production labels from the deployed site so they open for users.

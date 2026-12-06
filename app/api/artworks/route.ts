@@ -36,9 +36,14 @@ async function proxyWrite(request: Request, method: 'POST' | 'PUT') {
     const upstream = await fetch(url, {
       method,
       body,
-      headers: contentType && !contentType.includes('multipart/form-data')
-        ? { 'content-type': contentType }
-        : undefined,
+      headers: {
+        ...(contentType && !contentType.includes('multipart/form-data')
+          ? { 'content-type': contentType }
+          : {}),
+        ...(method === 'PUT' && process.env.ART_BACKEND_ADMIN_TOKEN
+          ? { 'x-admin-token': process.env.ART_BACKEND_ADMIN_TOKEN }
+          : {}),
+      },
     })
     return new NextResponse(await upstream.text(), {
       status: upstream.status,
