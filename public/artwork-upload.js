@@ -95,6 +95,9 @@ form.addEventListener('submit', async (event) => {
     const formData = new FormData()
     formData.set('title', form.elements.title.value.trim())
     formData.set('description', form.elements.description.value.trim())
+    formData.set('artist', form.elements.artist.value.trim())
+    formData.set('student_class', form.elements.student_class.value.trim())
+    formData.set('student_batch', form.elements.student_batch.value.trim())
     formData.set('image', compressed, compressed.name)
 
     const response = await fetch('/api/artworks', {

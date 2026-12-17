@@ -1,11 +1,27 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
-import Intro from '../components/intro'
+import { getSiteUrl } from '../lib/site-url'
 import './globals.css'
 
+const siteUrl = getSiteUrl()
+const description = 'QRAG is a self-guided student art gallery. Scan an artwork QR code or barcode to discover its story.'
+
 export const metadata: Metadata = {
-  title: 'QRAG — QR Art Gallery',
-  description: 'A welcoming gallery for student artists. Meet the maker and discover the story behind each work.',
+  ...(siteUrl ? { metadataBase: siteUrl, alternates: { canonical: '/' } } : {}),
+  title: 'QRAG — Student Art Gallery Guide',
+  description,
+  openGraph: {
+    type: 'website',
+    siteName: 'QRAG',
+    title: 'QRAG — Student Art Gallery Guide',
+    description,
+    ...(siteUrl ? { url: '/' } : {}),
+  },
+  twitter: {
+    card: 'summary',
+    title: 'QRAG — Student Art Gallery Guide',
+    description,
+  },
   icons: {
     icon: [
       {
@@ -25,7 +41,7 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   colorScheme: 'dark light',
-  themeColor: '#121915',
+  themeColor: '#06070b',
 }
 
 export default function RootLayout({
@@ -38,9 +54,15 @@ export default function RootLayout({
       <head>
         <link rel="stylesheet" href="/intro.css" />
         <link rel="stylesheet" href="/theme.css" />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
+          '@context': 'https://schema.org',
+          '@type': 'WebSite',
+          name: 'QRAG',
+          description,
+          ...(siteUrl ? { url: siteUrl.href } : {}),
+        }).replace(/</g, '\\u003c') }} />
       </head>
       <body className="antialiased">
-        <Intro />
         {children}
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>

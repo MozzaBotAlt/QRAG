@@ -10,6 +10,9 @@ const artworkList = document.querySelector('#artwork-list')
 const editor = document.querySelector('#artwork-editor')
 const editorTitle = document.querySelector('#edit-title')
 const editorDescription = document.querySelector('#edit-description')
+const editorArtist = document.querySelector('#edit-artist')
+const editorStudentClass = document.querySelector('#edit-student-class')
+const editorStudentBatch = document.querySelector('#edit-student-batch')
 const editorTourOrder = document.querySelector('#edit-tour-order')
 const editorImage = document.querySelector('#edit-image')
 const editorStatus = document.querySelector('#editor-status')
@@ -61,6 +64,9 @@ function selectArtwork(artwork) {
   editorHeading.textContent = artwork.title || 'Untitled artwork'
   editorTitle.value = artwork.title || ''
   editorDescription.value = artwork.description || ''
+  editorArtist.value = artwork.artist || ''
+  editorStudentClass.value = artwork.student_class || ''
+  editorStudentBatch.value = artwork.student_batch || ''
   editorTourOrder.value = artwork.tour_order ?? ''
   editorImage.value = ''
   editor.hidden = false
@@ -81,7 +87,7 @@ function selectArtwork(artwork) {
 function renderArtworkList() {
   const query = artworkSearch.value.trim().toLowerCase()
   const filtered = artworks.filter((artwork) => {
-    const searchable = `${artworkId(artwork)} ${artwork.title || ''} ${artwork.description || ''}`.toLowerCase()
+    const searchable = `${artworkId(artwork)} ${artwork.title || ''} ${artwork.description || ''} ${artwork.artist || ''} ${artwork.student_class || ''} ${artwork.student_batch || ''}`.toLowerCase()
     return searchable.includes(query)
   })
   artworkList.replaceChildren()
@@ -200,6 +206,9 @@ editor.addEventListener('submit', async (event) => {
     const formData = new FormData()
     formData.set('title', editorTitle.value.trim())
     formData.set('description', editorDescription.value.trim())
+    formData.set('artist', editorArtist.value.trim())
+    formData.set('student_class', editorStudentClass.value.trim())
+    formData.set('student_batch', editorStudentBatch.value.trim())
     formData.set('tour_order', editorTourOrder.value)
     const file = editorImage.files?.[0]
     if (file) {

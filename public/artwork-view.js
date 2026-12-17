@@ -23,6 +23,14 @@ async function loadArtwork() {
     document.title = `${artwork.title || 'Artwork'} — QRAG`
     document.querySelector('#detail-id').textContent = `BARCODE ID / ${artwork.barcode_id || artwork.qr_id}`
     document.querySelector('#detail-title').textContent = artwork.title || 'Untitled artwork'
+    const artistDetails = [
+      artwork.artist,
+      artwork.student_class ? `Class: ${artwork.student_class}` : '',
+      artwork.student_batch ? `Batch: ${artwork.student_batch}` : '',
+    ].filter(Boolean).join(' · ')
+    const artist = document.querySelector('#detail-artist')
+    artist.textContent = artistDetails
+    artist.hidden = !artistDetails
     document.querySelector('#detail-description').textContent = artwork.description || 'No description provided.'
     const image = document.querySelector('#detail-image')
     image.src = imageUrl
@@ -54,7 +62,7 @@ async function loadArtwork() {
       }
     } catch (error) {
       console.error('Could not load the next tour stop.', error)
-      document.querySelector('#tour-position').textContent = 'Tour navigation is unavailable. Use the tour stops link to try again.'
+      document.querySelector('#tour-position').textContent = 'Tour navigation is unavailable. Scan another artwork to continue.'
     }
   } catch (error) {
     status.textContent = error instanceof Error ? error.message : 'Artwork could not be loaded.'

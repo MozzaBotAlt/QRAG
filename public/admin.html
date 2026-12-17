@@ -65,7 +65,7 @@
             <div class="records-heading">
               <h2 id="records-title">All records</h2>
               <label class="visually-hidden" for="artwork-search">Search records</label>
-              <input id="artwork-search" type="search" placeholder="Search title, ID, or details">
+              <input id="artwork-search" type="search" placeholder="Search title, student, class, batch, or ID">
             </div>
             <div id="artwork-list" class="artwork-list"></div>
           </section>
@@ -81,6 +81,12 @@
               <input id="edit-title" name="title" maxlength="160" required>
               <label class="field-label" for="edit-description">Description</label>
               <textarea id="edit-description" name="description" rows="5" maxlength="5000"></textarea>
+              <label class="field-label" for="edit-artist">Student name</label>
+              <input id="edit-artist" name="artist" maxlength="160">
+              <label class="field-label" for="edit-student-class">Class</label>
+              <input id="edit-student-class" name="student_class" maxlength="160">
+              <label class="field-label" for="edit-student-batch">Batch name</label>
+              <input id="edit-student-batch" name="student_batch" maxlength="160">
               <label class="field-label" for="edit-tour-order">Tour stop number</label>
               <input id="edit-tour-order" name="tour_order" type="number" min="1" max="2147483647" step="1">
               <p class="field-help">Lower numbers appear first. Leave blank to place this artwork after numbered stops.</p>
