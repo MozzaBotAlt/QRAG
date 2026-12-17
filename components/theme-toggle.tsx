@@ -11,11 +11,11 @@ function getPreferredTheme(): Theme {
   } catch (error) {
     console.warn('Saved theme preference could not be read.', error)
   }
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+  return 'dark'
 }
 
 export default function ThemeToggle() {
-  const [theme, setTheme] = useState<Theme>('light')
+  const [theme, setTheme] = useState<Theme>('dark')
 
   useEffect(() => {
     const initialTheme = getPreferredTheme()

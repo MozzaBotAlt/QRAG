@@ -2,16 +2,14 @@ import { NextResponse } from 'next/server'
 import {
   ADMIN_SESSION_COOKIE,
   ADMIN_SESSION_TTL_SECONDS,
-  createAdminSessionToken,
+  exchangeAccessCode,
   isAdminRequest,
-  isAdminPasswordConfigured,
-  verifyAdminPassword,
 } from '@/lib/admin-auth'
 
 function sessionCookie(value: string, maxAge: number) {
   return [
     `${ADMIN_SESSION_COOKIE}=${value}`,
-    'Path=/api/admin',
+    'Path=/api',
     'HttpOnly',
     'SameSite=Strict',
     `Max-Age=${maxAge}`,
@@ -20,40 +18,41 @@ function sessionCookie(value: string, maxAge: number) {
 }
 
 export async function GET(request: Request) {
-  if (!isAdminPasswordConfigured()) {
-    return NextResponse.json({ error: 'Admin access is not configured on the server.' }, { status: 503 })
+  try {
+    return NextResponse.json({ authenticated: await isAdminRequest(request) }, {
+      headers: { 'Cache-Control': 'no-store' },
+    })
+  } catch (error) {
+    console.error('Admin session validation failed', error)
+    return NextResponse.json({ error: 'Admin access is temporarily unavailable.' }, { status: 503 })
   }
-  return NextResponse.json({ authenticated: isAdminRequest(request) }, {
-    headers: { 'Cache-Control': 'no-store' },
-  })
 }
 
 export async function POST(request: Request) {
-  if (!isAdminPasswordConfigured()) {
-    return NextResponse.json({ error: 'Admin access is not configured on the server.' }, { status: 503 })
-  }
-
-  let body: { password?: unknown }
+  let body: { code?: unknown }
   try {
     body = await request.json()
   } catch {
-    return NextResponse.json({ error: 'Enter the admin password.' }, { status: 400 })
+    return NextResponse.json({ error: 'Enter the access code.' }, { status: 400 })
   }
 
-  if (typeof body.password !== 'string' || !verifyAdminPassword(body.password)) {
-    return NextResponse.json({ error: 'Incorrect password.' }, { status: 401 })
+  if (typeof body.code !== 'string' || !body.code.trim() || body.code.trim().length > 128) {
+    return NextResponse.json({ error: 'Enter a valid access code.' }, { status: 400 })
   }
 
-  const token = createAdminSessionToken()
-  if (!token) {
-    return NextResponse.json({ error: 'Admin access is not configured on the server.' }, { status: 503 })
+  try {
+    const token = await exchangeAccessCode(body.code.trim())
+    if (!token) return NextResponse.json({ error: 'Invalid QRAG access code.' }, { status: 401 })
+    return NextResponse.json({ authenticated: true }, {
+      headers: {
+        'Cache-Control': 'no-store',
+        'Set-Cookie': sessionCookie(token, ADMIN_SESSION_TTL_SECONDS),
+      },
+    })
+  } catch (error) {
+    console.error('Admin sign-in failed', error)
+    return NextResponse.json({ error: 'Admin access is temporarily unavailable.' }, { status: 503 })
   }
-  return NextResponse.json({ authenticated: true }, {
-    headers: {
-      'Cache-Control': 'no-store',
-      'Set-Cookie': sessionCookie(token, ADMIN_SESSION_TTL_SECONDS),
-    },
-  })
 }
 
 export async function DELETE() {

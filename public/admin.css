@@ -75,6 +75,9 @@
   margin: -10px 0 22px;
 }
 
+#entrance-qr { margin: 16px 0; }
+#entrance-qr img, #entrance-qr canvas { max-width: 100%; }
+
 .admin-workspace {
   align-items: start;
   display: grid;

@@ -1,4 +1,4 @@
-@import 'tailwindcss';
+﻿@import 'tailwindcss';
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
 
@@ -382,4 +382,113 @@ footer p { margin: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+}
+
+/* Premium design refresh */
+:root {
+  --premium-bg: #06070b;
+  --premium-surface: #121621;
+  --premium-surface-raised: #181e2a;
+  --premium-text: #f3f5f8;
+  --premium-muted: #a4adbc;
+  --premium-line: rgba(255, 255, 255, 0.14);
+  --premium-accent: #d90d1f;
+  --premium-accent-soft: rgba(217, 13, 31, 0.18);
+  --premium-glow: 0 22px 60px rgba(0, 0, 0, 0.36);
+}
+
+:root,
+html[data-theme='dark'],
+.dark {
+  --background: var(--premium-bg);
+  --bg: var(--premium-bg);
+  --paper: var(--premium-bg);
+  --surface: var(--premium-surface);
+  --panel: var(--premium-surface);
+  --panel-raised: var(--premium-surface-raised);
+  --foreground: var(--premium-text);
+  --text: var(--premium-text);
+  --ink: var(--premium-text);
+  --muted: var(--premium-muted);
+  --line: var(--premium-line);
+  --primary: var(--premium-accent);
+  --accent: var(--premium-accent);
+  --accent-dark: #f24a57;
+  --header-bg: color-mix(in srgb, var(--premium-bg) 86%, #1a2030 14%);
+}
+
+body {
+  background:
+    radial-gradient(1200px 720px at 90% -12%, rgba(217, 13, 31, 0.13), transparent 60%),
+    radial-gradient(800px 560px at -8% 30%, rgba(255, 255, 255, 0.06), transparent 56%),
+    var(--premium-bg);
+  color: var(--premium-text);
+  font-family: "Inter", "SF Pro Text", "Segoe UI", Arial, sans-serif;
+}
+
+.topbar,
+.site-header,
+.admin-topbar,
+header[role='banner'] {
+  border-bottom-color: var(--premium-line) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.card,
+.panel,
+.subtle-panel,
+.summary-card,
+.feature-card,
+.scanner-card,
+.settings-card,
+.hero-visual,
+.hero-art,
+.artwork-card,
+.announcement-rail,
+.imam-panel,
+.prayer-bar {
+  border-color: var(--premium-line) !important;
+  border-radius: 16px;
+  box-shadow: var(--premium-glow);
+}
+
+.button,
+.button-primary,
+.btn,
+.btn-primary,
+.primary-button,
+.button-secondary,
+.button-tertiary,
+.nav-admin,
+.icon-button,
+.theme-toggle {
+  border-radius: 999px !important;
+}
+
+button:hover,
+.button:hover,
+.button-primary:hover,
+.btn:hover,
+.btn-primary:hover,
+.primary-button:hover,
+.theme-toggle:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.03);
+}
+
+input,
+select,
+textarea,
+.text-input,
+.table-input,
+.mark-input,
+.grade-select {
+  border-color: var(--premium-line) !important;
+  border-radius: 10px;
+}
+
+::selection {
+  background: var(--premium-accent-soft);
+  color: var(--premium-text);
 }

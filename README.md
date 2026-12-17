@@ -1,6 +1,6 @@
 # QRAG (QR Art Gallery)
 
-A lightweight student artwork archive. The existing Next.js site remains available at `/`; the plain HTML, CSS, and JavaScript pages are `/index.html`, `/upload.html`, `/artwork.html`, and `/admin.html`. Uploads are compressed in the browser, stored as hosted image URLs, and recorded as metadata in Postgres.
+A self-guided student art gallery. Visitors scan the entrance QR code to open `/`, follow the tour stops, or scan an individual artwork label. The plain HTML pages remain at `/index.html`, `/upload.html`, `/artwork.html`, and `/admin.html`. Uploads are compressed in the browser, stored as hosted image URLs, and recorded as metadata in Postgres.
 
 ## Run the frontend
 
@@ -19,9 +19,11 @@ The app adds `/api/artworks` when only a backend base URL is provided. In Vercel
 
 ## Admin control room
 
-Open `/admin` (or `/admin.html`) and sign in with the server-only `ADMIN_PASSWORD` environment variable. Set a long, unique password in `.env.local` for local work and in Vercel's environment settings for production. The password is never sent to the artwork backend; a signed, HTTP-only, same-site session cookie protects admin listing and update routes, including the legacy update endpoint. Admins can inspect every field returned for an artwork and update its title, description, or image. Image replacement still uses the backend's Cloudinary upload. The backend itself should also require admin authorization for direct update requests.
+Open `/admin` (or `/admin.html`) and sign in with the QRAG client access code. This uses GAPIM's InfoSiteMRSM manager access-code service, but accepts only the `qrag` client and its `/clients/qrag/` folder. Provision that client using the InfoSiteMRSM owner console or its `provision-client.mjs qrag /clients/qrag/` script, then securely provide its generated code to the gallery manager. Do not reuse another client's code. This replaces the previous `ADMIN_PASSWORD` login; provision the client before deploying the frontend. The browser receives an HTTP-only, same-site cookie; the server validates the manager session with GAPIM on every protected request. The session expires after eight hours in the browser, and client suspension or code rotation revokes it through the existing token-version check.
 
-The current artwork API returns at most 200 newest records. The dashboard can only show records the backend returns; older records require pagination support from the backend. Deletion is not exposed because the documented backend API has no delete operation. The light/dark mode preference is shared across the app and static pages.
+By default the access-code service is `https://gapim.onrender.com/infositemrsm/`; optionally set the server-only `SIGNAGE_API_BASE` to another InfoSiteMRSM API base for local testing. The GAPIM service needs its existing `DATABASE_URL` and `JWT_SECRET` configuration. Deploy the updated GAPIM backend first so startup adds `tour_order` to the existing artwork table, without replacing existing artwork data.
+
+Admins can update artwork details and assign positive tour stop numbers. Numbered stops appear first in ascending order; unnumbered artworks follow, newest first. Download the entrance QR from the admin panel on the deployed site so it contains the public site URL. Individual artwork labels continue to work and show the next stop. The API returns at most 200 records in tour order; pagination is not yet available. Deletion is not exposed because the backend API has no delete operation. Dark mode is the default, with a shared light/dark preference across the app and static pages.
 
 The camera scanner uses the browser's native `BarcodeDetector` when available and falls back to ZXing for QR and linear barcodes. Browsers require camera access over HTTPS or `localhost`; scanned image frames are not uploaded.
 
@@ -35,7 +37,7 @@ The backend should accept `GET /api/artworks` for a list, `GET /api/artworks?id=
 
 The QR label points to this site's `/artwork.html?id=<barcode_id>` page, not to the Render API. A label generated locally will use the local site origin; generate production labels from the deployed site so they open for users.
 
-The feed returns up to 200 newest records as an array. `GET /api/artworks?id=<barcode_id>` (or `?barcode_id=<barcode_id>`) returns one record; the legacy `qr_id` is also accepted. `POST /api/artworks` accepts multipart fields `title`, `description`, and `image`, then returns the saved row with its generated `barcode_id` and legacy `qr_id`. `PUT /api/artworks?id=<barcode_id>` updates any supplied `title` and/or `description` field using JSON or multipart data, and optionally replaces the image with an `image` file. It returns 404 for an unknown ID and 400 for invalid or empty updates. When replacing an image, the previous Cloudinary file is removed after the database update succeeds.
+The feed returns up to 200 records in tour order as an array. `GET /api/artworks?id=<barcode_id>` (or `?barcode_id=<barcode_id>`) returns one record; the legacy `qr_id` is also accepted. `POST /api/artworks` accepts multipart fields `title`, `description`, and `image`, then returns the saved row with its generated `barcode_id` and legacy `qr_id`. `PUT /api/artworks?id=<barcode_id>` updates any supplied `title`, `description`, or `tour_order` field using JSON or multipart data, and optionally replaces the image with an `image` file. Use a positive integer for `tour_order`, or an empty string or null to clear it. It returns 404 for an unknown ID and 400 for invalid or empty updates. When replacing an image, the previous Cloudinary file is removed after the database update succeeds.
 
 ### Artwork identification code format
 

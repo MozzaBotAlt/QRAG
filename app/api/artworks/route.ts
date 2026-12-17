@@ -60,8 +60,13 @@ export async function POST(request: Request) {
 }
 
 export async function PUT(request: Request) {
-  if (!isAdminRequest(request)) {
-    return NextResponse.json({ error: 'Admin sign-in is required.' }, { status: 401 })
+  try {
+    if (!await isAdminRequest(request)) {
+      return NextResponse.json({ error: 'Admin sign-in is required.' }, { status: 401 })
+    }
+  } catch (error) {
+    console.error('Admin session validation failed', error)
+    return NextResponse.json({ error: 'Admin access is temporarily unavailable.' }, { status: 503 })
   }
   return proxyWrite(request, 'PUT')
 }

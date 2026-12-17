@@ -36,6 +36,26 @@ async function loadArtwork() {
     }, { once: true })
     detail.hidden = false
     status.hidden = true
+    try {
+      const tourResponse = await fetch('/api/artworks', { cache: 'no-store' })
+      if (!tourResponse.ok) throw new Error('Tour stops could not be loaded.')
+      const tour = await tourResponse.json()
+      if (!Array.isArray(tour)) throw new Error('The gallery returned an invalid tour.')
+      const ids = [artwork.barcode_id, artwork.qr_id].filter(Boolean)
+      const index = tour.findIndex((stop) => ids.includes(stop.barcode_id) || ids.includes(stop.qr_id))
+      if (index >= 0) {
+        document.querySelector('#tour-position').textContent = `STOP ${index + 1} OF ${tour.length}`
+        const nextId = tour[index + 1]?.barcode_id || tour[index + 1]?.qr_id
+        if (nextId) {
+          const next = document.querySelector('#next-stop')
+          next.href = `/artwork.html?id=${encodeURIComponent(nextId)}`
+          next.hidden = false
+        }
+      }
+    } catch (error) {
+      console.error('Could not load the next tour stop.', error)
+      document.querySelector('#tour-position').textContent = 'Tour navigation is unavailable. Use the tour stops link to try again.'
+    }
   } catch (error) {
     status.textContent = error instanceof Error ? error.message : 'Artwork could not be loaded.'
     status.classList.add('error')

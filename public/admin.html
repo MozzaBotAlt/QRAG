@@ -11,8 +11,10 @@
     <link rel="stylesheet" href="/admin.css">
     <script src="/theme.js" defer></script>
     <script src="/intro.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
     <script src="/admin.js" defer></script>
-  </head>
+      <link rel="stylesheet" href="/premium-polish.css">
+</head>
   <body>
     <header class="site-header">
       <a class="brand" href="/" aria-label="QR Art Gallery home">QRAG <span>QR ART GALLERY</span></a>
@@ -28,8 +30,8 @@
         <h1>Admin control room</h1>
         <p class="lede">Sign in to review and update artwork in the archive.</p>
         <form id="login-form">
-          <label class="field-label" for="admin-password">Admin password</label>
-          <input id="admin-password" name="password" type="password" autocomplete="current-password" required>
+          <label class="field-label" for="admin-password">QRAG access code</label>
+          <input id="admin-password" name="code" type="password" autocomplete="off" maxlength="128" required>
           <button class="button button-primary" type="submit">Sign in</button>
           <p id="login-status" class="status-message" role="status" aria-live="polite"></p>
         </form>
@@ -40,7 +42,7 @@
           <div>
             <p class="eyebrow">QRAG / ADMIN</p>
             <h1>Control room</h1>
-            <p class="lede">Review every stored artwork record and update its title, description, or image.</p>
+            <p class="lede">Update artwork details and arrange the gallery tour.</p>
           </div>
           <button id="logout-button" class="button button-secondary" type="button">Sign out</button>
         </div>
@@ -49,7 +51,15 @@
           <strong id="artwork-count">—</strong>
           <span id="archive-status" role="status" aria-live="polite">Loading archive…</span>
         </div>
-        <p class="archive-limit">The artwork service currently returns up to 200 newest records. Older records require pagination support in the backend.</p>
+        <p class="archive-limit">The artwork service currently returns up to 200 records in tour order. Additional records require pagination support in the backend.</p>
+        <section class="panel" aria-labelledby="entrance-title">
+          <p class="eyebrow">WELCOME VISITORS</p>
+          <h2 id="entrance-title">Entrance QR code</h2>
+          <p class="field-help">Download and print this code at the gallery entrance. It opens the tour on this site's current address.</p>
+          <div id="entrance-qr"></div>
+          <button id="download-entrance-qr" class="button button-secondary" type="button">Download entrance QR</button>
+          <p id="entrance-qr-status" class="status-message" role="status"></p>
+        </section>
         <div class="admin-workspace">
           <section class="panel records-panel" aria-labelledby="records-title">
             <div class="records-heading">
@@ -71,6 +81,9 @@
               <input id="edit-title" name="title" maxlength="160" required>
               <label class="field-label" for="edit-description">Description</label>
               <textarea id="edit-description" name="description" rows="5" maxlength="5000"></textarea>
+              <label class="field-label" for="edit-tour-order">Tour stop number</label>
+              <input id="edit-tour-order" name="tour_order" type="number" min="1" max="2147483647" step="1">
+              <p class="field-help">Lower numbers appear first. Leave blank to place this artwork after numbered stops.</p>
               <label class="field-label" for="edit-image">Replace image</label>
               <input id="edit-image" name="image" type="file" accept="image/jpeg,image/png,image/webp">
               <p class="field-help">Optional. Images are resized before being sent to the artwork service.</p>
@@ -88,3 +101,5 @@
     <footer><span>QRAG · QR ART GALLERY</span><a href="/index.html">Back to gallery ↗</a></footer>
   </body>
 </html>
+
+

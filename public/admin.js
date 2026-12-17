@@ -10,6 +10,7 @@ const artworkList = document.querySelector('#artwork-list')
 const editor = document.querySelector('#artwork-editor')
 const editorTitle = document.querySelector('#edit-title')
 const editorDescription = document.querySelector('#edit-description')
+const editorTourOrder = document.querySelector('#edit-tour-order')
 const editorImage = document.querySelector('#edit-image')
 const editorStatus = document.querySelector('#editor-status')
 const editorHeading = document.querySelector('#editor-title')
@@ -60,6 +61,7 @@ function selectArtwork(artwork) {
   editorHeading.textContent = artwork.title || 'Untitled artwork'
   editorTitle.value = artwork.title || ''
   editorDescription.value = artwork.description || ''
+  editorTourOrder.value = artwork.tour_order ?? ''
   editorImage.value = ''
   editor.hidden = false
   editorEmpty.hidden = true
@@ -138,6 +140,14 @@ async function loadArtworks() {
 async function showDashboard() {
   loginPanel.hidden = true
   dashboard.hidden = false
+  const entranceQr = document.querySelector('#entrance-qr')
+  if (!entranceQr.hasChildNodes()) {
+    if (window.QRCode) {
+      new window.QRCode(entranceQr, { text: `${window.location.origin}/`, width: 200, height: 200 })
+    } else {
+      showStatus(document.querySelector('#entrance-qr-status'), 'The QR generator could not load. Check your connection and reload.', true)
+    }
+  }
   try {
     await loadArtworks()
   } catch (error) {
@@ -145,15 +155,30 @@ async function showDashboard() {
   }
 }
 
+document.querySelector('#download-entrance-qr').addEventListener('click', () => {
+  const canvas = document.querySelector('#entrance-qr canvas')
+  const image = document.querySelector('#entrance-qr img')
+  const source = canvas ? canvas.toDataURL('image/png') : image?.src
+  if (!source) {
+    showStatus(document.querySelector('#entrance-qr-status'), 'The QR code is not ready. Reload and try again.', true)
+    return
+  }
+  const link = document.createElement('a')
+  link.href = source
+  link.download = 'qrag-entrance-qr.png'
+  link.click()
+})
+
 loginForm.addEventListener('submit', async (event) => {
   event.preventDefault()
   showStatus(loginStatus, 'Signing in…')
-  const password = new FormData(loginForm).get('password')
+  const code = new FormData(loginForm).get('code')
+  loginForm.reset()
   try {
     const response = await fetch('/api/admin/session', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ password }),
+      body: JSON.stringify({ code }),
     })
     const result = await readResponse(response)
     if (!response.ok) throw new Error(result.error || 'Sign-in failed.')
@@ -175,6 +200,7 @@ editor.addEventListener('submit', async (event) => {
     const formData = new FormData()
     formData.set('title', editorTitle.value.trim())
     formData.set('description', editorDescription.value.trim())
+    formData.set('tour_order', editorTourOrder.value)
     const file = editorImage.files?.[0]
     if (file) {
       if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {

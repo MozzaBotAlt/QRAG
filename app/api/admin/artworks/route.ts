@@ -7,9 +7,8 @@ function unauthorized() {
 }
 
 export async function GET(request: Request) {
-  if (!isAdminRequest(request)) return unauthorized()
-
   try {
+    if (!await isAdminRequest(request)) return unauthorized()
     const upstream = await fetch(getArtworksBackendUrl(), { cache: 'no-store' })
     return new NextResponse(await upstream.text(), {
       status: upstream.status,
@@ -25,13 +24,12 @@ export async function GET(request: Request) {
 }
 
 export async function PUT(request: Request) {
-  if (!isAdminRequest(request)) return unauthorized()
-
   const requestUrl = new URL(request.url)
   const id = requestUrl.searchParams.get('id')?.trim() || requestUrl.searchParams.get('barcode_id')?.trim()
   if (!id) return NextResponse.json({ error: 'An artwork ID is required.' }, { status: 400 })
 
   try {
+    if (!await isAdminRequest(request)) return unauthorized()
     const url = getArtworksBackendUrl()
     url.searchParams.set('id', id)
     const contentType = request.headers.get('content-type') ?? ''

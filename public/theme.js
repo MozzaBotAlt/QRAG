@@ -1,11 +1,11 @@
 (() => {
   const root = document.documentElement
-  let theme = 'light'
+  let theme = 'dark'
   try {
     const savedTheme = window.localStorage.getItem('qrag-theme')
     theme = savedTheme === 'light' || savedTheme === 'dark'
       ? savedTheme
-      : window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+      : 'dark'
   } catch (error) {
     console.warn('Saved theme preference could not be read.', error)
   }

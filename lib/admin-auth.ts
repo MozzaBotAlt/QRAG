@@ -1,56 +1,41 @@
-import { createHmac, timingSafeEqual } from 'node:crypto'
-
 export const ADMIN_SESSION_COOKIE = 'qrag_admin_session'
 export const ADMIN_SESSION_TTL_SECONDS = 60 * 60 * 8
 
-function getAdminPassword() {
-  return process.env.ADMIN_PASSWORD
+const CLIENT_KEY = 'qrag'
+const CLIENT_FOLDER = '/clients/qrag/'
+
+function apiUrl(path: string) {
+  const base = (process.env.SIGNAGE_API_BASE || 'https://gapim.onrender.com/infositemrsm/').replace(/\/+$/, '')
+  return new URL(`${base}/api/${path}`)
 }
 
-export function isAdminPasswordConfigured() {
-  return Boolean(getAdminPassword())
+export async function exchangeAccessCode(code: string) {
+  const response = await fetch(apiUrl('manager/auth-code'), {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ code }),
+    cache: 'no-store',
+  })
+  if (response.status === 401) return null
+  if (!response.ok) throw new Error(`Access-code service returned ${response.status}.`)
+  const result = await response.json()
+  if (result.clientKey !== CLIENT_KEY || result.folderPath !== CLIENT_FOLDER || typeof result.token !== 'string') return null
+  return result.token as string
 }
 
-export function verifyAdminPassword(password: string) {
-  const expected = getAdminPassword()
-  if (!expected) return false
-
-  const providedBuffer = Buffer.from(password)
-  const expectedBuffer = Buffer.from(expected)
-  return providedBuffer.length === expectedBuffer.length
-    && timingSafeEqual(providedBuffer, expectedBuffer)
-}
-
-function signExpiry(expiry: string, password: string) {
-  return createHmac('sha256', password).update(expiry).digest('hex')
-}
-
-export function createAdminSessionToken() {
-  const password = getAdminPassword()
-  if (!password) return null
-
-  const expiry = String(Date.now() + ADMIN_SESSION_TTL_SECONDS * 1000)
-  return `${expiry}.${signExpiry(expiry, password)}`
-}
-
-export function isAdminRequest(request: Request) {
-  const password = getAdminPassword()
-  if (!password) return false
-
-  const cookieHeader = request.headers.get('cookie') || ''
-  const cookie = cookieHeader
-    .split(';')
+export async function isAdminRequest(request: Request) {
+  const cookie = (request.headers.get('cookie') || '').split(';')
     .map((part) => part.trim())
     .find((part) => part.startsWith(`${ADMIN_SESSION_COOKIE}=`))
   const token = cookie?.slice(ADMIN_SESSION_COOKIE.length + 1)
-  const match = token?.match(/^(\d+)\.([a-f0-9]{64})$/)
-  if (!match) return false
+  if (!token) return false
 
-  const [, expiry, signature] = match
-  const expiresAt = Number(expiry)
-  if (!Number.isSafeInteger(expiresAt) || expiresAt <= Date.now()) return false
-
-  const expected = Buffer.from(signExpiry(expiry, password), 'hex')
-  const received = Buffer.from(signature, 'hex')
-  return expected.length === received.length && timingSafeEqual(expected, received)
+  const response = await fetch(apiUrl('session'), {
+    headers: { Authorization: `Bearer ${token}` },
+    cache: 'no-store',
+  })
+  if (response.status === 401) return false
+  if (!response.ok) throw new Error(`Access-code session service returned ${response.status}.`)
+  const session = await response.json()
+  return session.clientKey === CLIENT_KEY && session.folderPath === CLIENT_FOLDER && session.role === 'manager'
 }
