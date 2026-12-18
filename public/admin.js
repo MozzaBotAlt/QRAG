@@ -178,13 +178,40 @@ document.querySelector('#download-entrance-qr').addEventListener('click', () => 
 loginForm.addEventListener('submit', async (event) => {
   event.preventDefault()
   showStatus(loginStatus, 'Signing in…')
-  const code = new FormData(loginForm).get('code')
+  const password = new FormData(loginForm).get('password')
   loginForm.reset()
   try {
     const response = await fetch('/api/admin/session', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ code }),
+      body: JSON.stringify({ password }),
+    })
+
+    document.querySelector('#password-form').addEventListener('submit', async (event) => {
+      event.preventDefault()
+      const form = event.currentTarget
+      const status = document.querySelector('#password-status')
+      const values = new FormData(form)
+      const currentPassword = values.get('currentPassword')
+      const newPassword = values.get('newPassword')
+      showStatus(status, 'Changing password…')
+      try {
+        const response = await fetch('/api/admin/password', {
+          method: 'PUT',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ currentPassword, newPassword }),
+        })
+        const result = await readResponse(response)
+        if (!response.ok) throw new Error(result.error || 'Password change failed.')
+        form.reset()
+        dashboard.hidden = true
+        loginPanel.hidden = false
+        artworks = []
+        selectedId = ''
+        showStatus(loginStatus, 'Password changed. Sign in again.')
+      } catch (error) {
+        showStatus(status, error instanceof Error ? error.message : 'Password change failed.', true)
+      }
     })
     const result = await readResponse(response)
     if (!response.ok) throw new Error(result.error || 'Sign-in failed.')
@@ -262,7 +289,14 @@ async function compressImage(file) {
 artworkSearch.addEventListener('input', renderArtworkList)
 
 logoutButton.addEventListener('click', async () => {
-  await fetch('/api/admin/session', { method: 'DELETE' })
+  try {
+    const response = await fetch('/api/admin/session', { method: 'DELETE' })
+    const result = await readResponse(response)
+    if (!response.ok) throw new Error(result.error || 'Sign-out failed.')
+  } catch (error) {
+    showStatus(archiveStatus, error instanceof Error ? error.message : 'Sign-out failed.', true)
+    return
+  }
   dashboard.hidden = true
   loginPanel.hidden = false
   artworks = []

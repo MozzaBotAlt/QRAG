@@ -2,7 +2,10 @@ import { NextResponse } from 'next/server'
 import {
   ADMIN_SESSION_COOKIE,
   ADMIN_SESSION_TTL_SECONDS,
-  exchangeAccessCode,
+  AdminRateLimitError,
+  adminBackendRequest,
+  adminToken,
+  exchangePassword,
   isAdminRequest,
 } from '@/lib/admin-auth'
 
@@ -29,20 +32,20 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  let body: { code?: unknown }
+  let body: { password?: unknown } | null
   try {
     body = await request.json()
   } catch {
-    return NextResponse.json({ error: 'Enter the access code.' }, { status: 400 })
+    return NextResponse.json({ error: 'Enter the password.' }, { status: 400 })
   }
 
-  if (typeof body.code !== 'string' || !body.code.trim() || body.code.trim().length > 128) {
-    return NextResponse.json({ error: 'Enter a valid access code.' }, { status: 400 })
+  if (typeof body?.password !== 'string' || !body.password || Buffer.byteLength(body.password) > 72) {
+    return NextResponse.json({ error: 'Enter a valid password.' }, { status: 400 })
   }
 
   try {
-    const token = await exchangeAccessCode(body.code.trim())
-    if (!token) return NextResponse.json({ error: 'Invalid QRAG access code.' }, { status: 401 })
+    const token = await exchangePassword(body.password)
+    if (!token) return NextResponse.json({ error: 'Invalid QRAG password.' }, { status: 401 })
     return NextResponse.json({ authenticated: true }, {
       headers: {
         'Cache-Control': 'no-store',
@@ -50,12 +53,25 @@ export async function POST(request: Request) {
       },
     })
   } catch (error) {
+    if (error instanceof AdminRateLimitError) {
+      return NextResponse.json({ error: error.message }, { status: 429 })
+    }
     console.error('Admin sign-in failed', error)
     return NextResponse.json({ error: 'Admin access is temporarily unavailable.' }, { status: 503 })
   }
 }
 
-export async function DELETE() {
+export async function DELETE(request: Request) {
+  const token = adminToken(request)
+  if (token) {
+    try {
+      const response = await adminBackendRequest('session', token, { method: 'DELETE' })
+      if (!response.ok && response.status !== 401) throw new Error(`Sign-out service returned ${response.status}.`)
+    } catch (error) {
+      console.error('Admin sign-out failed', error)
+      return NextResponse.json({ error: 'Sign-out is temporarily unavailable.' }, { status: 503 })
+    }
+  }
   return NextResponse.json({ authenticated: false }, {
     headers: {
       'Cache-Control': 'no-store',

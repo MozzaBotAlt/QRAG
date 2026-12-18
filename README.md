@@ -19,9 +19,18 @@ The app adds `/api/artworks` when only a backend base URL is provided. In Vercel
 
 ## Admin control room
 
-Open `/admin` (or `/admin.html`) and sign in with the QRAG client access code. This uses GAPIM's InfoSiteMRSM manager access-code service, but accepts only the `qrag` client and its `/clients/qrag/` folder. Provision that client using the InfoSiteMRSM owner console or its `provision-client.mjs qrag /clients/qrag/` script, then securely provide its generated code to the gallery manager. Do not reuse another client's code. This replaces the previous `ADMIN_PASSWORD` login; provision the client before deploying the frontend. The browser receives an HTTP-only, same-site cookie; the server validates the manager session with GAPIM on every protected request. The session expires after eight hours in the browser, and client suspension or code rotation revokes it through the existing token-version check.
+Open `/admin` (or `/admin.html`) and sign in with the dedicated QRAG admin password. GAPIM stores a bcrypt hash in its PostgreSQL database, and stores only hashes of random eight-hour session tokens. The browser receives an HTTP-only, same-site cookie; the Next.js routes proxy authentication to the same GAPIM origin as the artwork API and validate the session on protected requests. The browser's `/api/admin/session` request is therefore expected. Admins can change the password in the control room; doing so signs out all admin sessions. The previous InfoSiteMRSM access code no longer signs in.
 
-By default the access-code service is `https://gapim.onrender.com/infositemrsm/`; optionally set the server-only `SIGNAGE_API_BASE` to another InfoSiteMRSM API base for local testing. The GAPIM service needs its existing `DATABASE_URL` and `JWT_SECRET` configuration. Deploy the updated GAPIM backend first so startup adds `tour_order` to the existing artwork table, without replacing existing artwork data.
+Deploy the updated GAPIM backend first. Configure its existing `DATABASE_URL` with the Neon pooled connection string and ensure `/health` succeeds. Startup creates the QRAG credential and session tables without replacing artworks. Initialize the password once from a secure backend shell, in GAPIM's `backend` directory:
+
+```bash
+read -rs QRAG_ADMIN_PASSWORD
+export QRAG_ADMIN_PASSWORD
+node qrag/provision-admin.js
+unset QRAG_ADMIN_PASSWORD
+```
+
+Enter a password of at least 12 characters and at most 72 UTF-8 bytes when prompted by `read`; it is not echoed. Do not commit or send the password or database URL to the browser. The script refuses to overwrite an existing password; for recovery, use `node qrag/provision-admin.js --reset` instead, which revokes all sessions. Then deploy the QRAG frontend. Keep `ART_BACKEND_URL` server-only and point it to the same GAPIM service. Password login and changes are rate-limited by GAPIM; requests proxied by the same frontend may share a rate-limit bucket.
 
 Admins can update artwork details and assign positive tour stop numbers. Numbered stops appear first in ascending order; unnumbered artworks follow, newest first. Download the entrance QR from the admin panel on the deployed site so it contains the public site URL. Individual artwork labels continue to work and show the next stop. The API returns at most 200 records in tour order; pagination is not yet available. Deletion is not exposed because the backend API has no delete operation. Dark mode is the default, with a shared light/dark preference across the app and static pages.
 
@@ -37,7 +46,7 @@ Set `SITE_URL` to the canonical production origin (for example, `https://your-do
 
 The Express service at `ART_BACKEND_URL` owns database writes and Cloudinary uploads. Configure `DATABASE_URL` and either `CLOUDINARY_URL` or `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` in the backend host's environment (Render for this deployment). Optionally configure `CLOUDINARY_FOLDER`. Never put these credentials in Vercel variables or frontend code.
 
-A ready-to-copy Express/TypeScript backend starter with the Postgres schema, Cloudinary uploads, admin update authorization, and Render setup steps is in [backend-template/README.md](./backend-template/README.md). Set the same random `ADMIN_API_TOKEN` on the backend and `ART_BACKEND_ADMIN_TOKEN` on the frontend so the admin proxy can authenticate updates.
+A ready-to-copy Express/TypeScript artwork backend starter is in [backend-template/README.md](./backend-template/README.md); it does not implement the GAPIM QRAG password endpoints. Set the same random `ADMIN_API_TOKEN` on GAPIM and `ART_BACKEND_ADMIN_TOKEN` on the frontend so the admin proxy can authenticate artwork updates.
 
 The backend should accept `GET /api/artworks` for a list, `GET /api/artworks?id=<barcode_id>` (or `?barcode_id=...`) for one record, `POST /api/artworks` as multipart fields `title`, `description`, `artist`, `student_class`, `student_batch`, and `image`, and `PUT /api/artworks?id=<barcode_id>` to update metadata and optionally replace `image`. Student fields are optional text of up to 160 characters; empty values clear them on update. Return JSON records with `barcode_id` (or legacy `qr_id`), `title`, `description`, and `image_url`. The backend uploads image bytes to Cloudinary and returns its hosted `image_url`; the browser displays that URL, while the database stores metadata and image references. The frontend compresses images before sending them through the Next.js proxy, so Cloudinary secrets never reach the user’s browser.
 
